@@ -13,3 +13,5 @@ A part defines reusable geometry, materials and hierarchy. A
   <img src="assets/figures/tie-context-light.png" alt="The same authored tie, solid with origin O and local XYZ axes, reused in a faint straight segment of repeated ties and two illustrative rails. Context only; placement rules remain separate.">
 </picture>
 </div>
+
+[Native glTF part contract](part.ts)

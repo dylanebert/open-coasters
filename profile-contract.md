@@ -14,3 +14,5 @@ path to generate geometry.
   <img src="assets/figures/profile-extrusion-light.png" alt="The same rail-sized profile extruded into one long uncapped rail in a straight track segment, in the tie-context view. Origin O and X/Y/Z axes mark that rail; all ties and the opposite rail are ghosted with opaque illustration colors.">
 </picture>
 </div>
+
+[Provisional matching-end glTF recovery](profile.ts)
