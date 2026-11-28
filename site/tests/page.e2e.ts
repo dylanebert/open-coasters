@@ -3,6 +3,17 @@ import { contrast } from './contrast';
 test('built spec: desktop/phone, themes, persistence, no JS, LLM and demo',async({browser,page,request},testInfo)=>{
   for(const path of ['/open-coasters/%2f..%2f..%2f..%2fAGENTS.md','/open-coasters/%zz'])expect((await request.get(path)).status()).toBe(400);
   for(const source of ['spec.md','instance-contract.md','asset-contract.md'])expect((await request.get('/open-coasters/sources/'+source)).status()).toBe(404);
+  expect((await request.get('/open-coasters/draft/construction/sweep.ts.txt')).status()).toBe(404);
+  for (const [path, notice] of [
+    ['LICENSE','MIT License'],
+    ['demo/THIRD-PARTY-NOTICES.md','@dylanebert/shallot'],
+    ['demo/licenses/shallot/LICENSE-BOX3D','Erin Catto'],
+    ['demo/licenses/shallot/crates/mikktspace/licenses/LICENSE-ZLIB','Morten S. Mikkelsen'],
+  ]) {
+    const response = await request.get(`/open-coasters/${path}`);
+    expect(response.status(),path).toBe(200);
+    expect(await response.text(),path).toContain(notice);
+  }
   const llms=await (await request.get('/open-coasters/llms.txt')).text();
   expect(llms).toContain('/open-coasters/assets/figures/tie-frame-light.png');
   expect(llms).toContain('[recipe API](/open-coasters/#placement-reference)');

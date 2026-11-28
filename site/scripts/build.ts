@@ -53,5 +53,14 @@ if(import.meta.main) {
   }
   const result=Bun.spawnSync(['bun','run','build','--base=./','--outDir',resolve(destination,'demo')],{cwd:resolve(root,'demo'),stdout:'inherit',stderr:'inherit'});
   if(result.exitCode) throw Error('Demo build failed');
+  cpSync(resolve(root,'LICENSE'),boundedPath(destination,'LICENSE'));
+  const shallot = resolve(root,'demo/node_modules/@dylanebert/shallot');
+  // Vite emits the package license, not Shallot's separate notices for vendored code.
+  const supplemental = ['LICENSE-*','crates/*/licenses/LICENSE*','src/core/rendering/*-LICENSE-*'];
+  for(const notice of supplemental.flatMap(pattern => [...new Bun.Glob(pattern).scanSync(shallot)])) {
+    const target = boundedPath(destination,`demo/licenses/shallot/${notice}`);
+    mkdirSync(dirname(target),{recursive:true});
+    cpSync(resolve(shallot,notice),target);
+  }
   console.log(destination);
 }
