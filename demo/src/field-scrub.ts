@@ -1,5 +1,8 @@
 export function scrubValue(value: number, dx: number, increment: number, min: number, max: number) {
-  return Number(Math.min(max, Math.max(min, value + Math.round(dx / 4) * increment)).toFixed(10));
+  const next = value + Math.round(dx / 4) * increment;
+  if (next <= min) return min;
+  if (next >= max) return max;
+  return Math.min(max, Math.max(min, Number(next.toFixed(10))));
 }
 
 // A label action previews plain values; the inspector remains the value owner.
