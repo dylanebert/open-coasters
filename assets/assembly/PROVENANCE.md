@@ -23,7 +23,8 @@ Tie native material: linear RGBA (.035,.32,.48,1), metallic .65, roughness .3.
 Fitting: (.8,.24,.035,1), metallic .55, roughness .28. Opaque, untextured, flat
 mesh normals; no supported appearance channel is replaced by the app. Rail and
 cap appearance is operation-selected native material, not a section default.
-`SECTION.md` owns the small geometry-only interpretation and explicit exclusions.
+[Rail section](SECTION.md) describes the delivered fixture and points to the
+sampled-section decoder and its tests.
 
 ## One-time boundary spikes (Omarchy, headless)
 
