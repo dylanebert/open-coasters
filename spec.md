@@ -21,7 +21,7 @@ in this doc:
 Assets are reusable parts and profiles, independent of a track layout or
 placement recipe.
 
-For USD files, see the [part binding](reference/usd/part.md) and [section reader](reference/usd/section.py).
+For USD files, see the [part binding](reference/usd/part.md) and [section reader](reference/usd/section.py). The [USD section fixture](assets/usd-section/PROVENANCE.md) shows how to run and check the reader.
 
 ### parts <a name="instance-contract"></a>
 

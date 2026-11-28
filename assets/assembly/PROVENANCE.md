@@ -9,8 +9,11 @@ meter. No artificial matching-end extrusion is used to recover a section.
 
 The independently inspectable delivery lives in `demo/public/assets/`:
 
-- `assembly-section.gltf/.bin`: 16 samples of a .06 m radius circle, one closed
-  16-edge cycle, no appearance; source curve has zero bevel/extrude
+- [Assembly section](../../demo/public/assets/assembly-section.gltf) and its `.bin`:
+  one closed 16-edge polygon sampling a circle of radius 0.06 m in local XY,
+  normal +Z, with its authored origin retained. The polygon is not an analytic
+  circle. It supplies no bore, thickness, wall, material, vertex normals, UVs or
+  end treatment. The source curve has zero bevel and extrusion.
 - `assembly-tie-bar.gltf/.bin`: static bar, bounds
   (-.95,-.18,-.09) to (.95,-.06,.09) m
 - `assembly-tie-fork.gltf/.bin`: three static bars, bounds
@@ -23,8 +26,33 @@ Tie native material: linear RGBA (.035,.32,.48,1), metallic .65, roughness .3.
 Fitting: (.8,.24,.035,1), metallic .55, roughness .28. Opaque, untextured, flat
 mesh normals; no supported appearance channel is replaced by the app. Rail and
 cap appearance is operation-selected native material, not a section default.
-[Rail section](SECTION.md) describes the delivered fixture and points to the
-sampled-section decoder and its tests.
+
+## Section interpretation and use
+
+The export contains evaluated indexed glTF `LINES`, not the editable curve.
+The [assembly tests](../../demo/src/assembly.test.ts) check metric coordinates,
+retention of off-origin XY coordinates and the directed serialization described
+below. Near-zero Z values in this export are export noise. The fixture checks
+neither arbitrary hierarchies, transforms and scales nor a winding convention
+for other exporters.
+
+The [sampled-section decoder](../../reference/gltf/section.ts) defines the
+accepted geometry, accessor layout and tolerances. The
+[demo loader](../../demo/src/sampled-section.ts) resolves external or data buffer
+URIs before decoding. Neither validates arbitrary glTF or serves as an upload
+boundary. The convex geometry-only subset lets the sweep close ends flat
+without inferring filled regions or holes; it does not constrain valid glTF or
+[matching-end profile recovery](../../reference/profile.ts).
+
+The [assembly adapter](../../demo/src/assembly.ts) chooses the path, rigid
+station frames and offsets. Both rails reuse the section at every station at
+its authored dimensions. The [sweep](../../reference/gltf/sweep.ts) adds faceted
+walls and exposed flat closures with an [untextured native material](../../demo/src/rail-material.ts)
+chosen by the demo. Static ties are placed separately with native materials;
+placement does not promise welding or watertight attachment. The asymmetric
+fitting is a source/import example, not a public track component.
+[Recorded-loop force coloring](../../demo/src/loop-force.test.ts) is a separate
+consumer check, not a section input or a portable export claim.
 
 ## One-time boundary spikes (Omarchy, headless)
 
@@ -85,9 +113,10 @@ The directed serialization expectation is checked separately against explicit
 0→1→…→15→0 indices in the routine TS test; the importer graph does not establish
 that convention on its own.
 
-These are one-time boundary spikes. Routine tests require only committed local
-inputs, Bun, the pinned app dependencies and the existing GPU/browser environment;
-no Blender, validator, strategy archive or sibling repository is required.
+These are one-time boundary spikes. After installing the pinned demo
+dependencies, run `cd demo && bun test ./src/assembly.test.ts` from the repository
+root for the fixture's CPU checks. These checks use committed local inputs and
+need no Blender, validator, GPU or browser.
 
 ## Qualification limits and remaining judgment
 

@@ -44,7 +44,7 @@ beforeAll(async()=>{
     const xyz=new Float32Array(bytes,0,48);
     for(let j=0;j<16;j++){xyz[j*3]=xyz[j*3]*1.7+.013;xyz[j*3+1]=xyz[j*3+1]*.8-.021;}
     section=sampledSection(json,[bytes]); frames=sampleFrames(sampled,sampled.distances);
-    const doc=await Bun.file(new URL('../../construction/witness/resolved-ties.gltf',import.meta.url)).json();
+    const doc=await Bun.file(new URL('../../assets/construction/resolved-ties.gltf',import.meta.url)).json();
     const raw=new Float32Array([.1,.2,.4,.4,.2,.4,.1,.5,.4]);
     doc.buffers=[{byteLength:raw.byteLength}]; doc.materials=[{pbrMetallicRoughness:{baseColorFactor:[.8,.4,.1,1]}}];
     material={snapshot:nativeSnapshot(doc,[new Uint8Array(raw.buffer)]),material:0};

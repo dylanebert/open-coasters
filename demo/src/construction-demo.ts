@@ -1,4 +1,4 @@
-import diagnosticSource from '../../construction/witness/resolved-supports.gltf?raw';
+import diagnosticSource from '../../assets/construction/resolved-supports.gltf?raw';
 import { normalTrack, stationGap } from '../../reference/gltf/normal-track';
 import { planeSupports } from '../../reference/gltf/plane-supports';
 import { sampleFrames } from '../../reference/geometry';

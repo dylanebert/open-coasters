@@ -9,7 +9,7 @@ import { twoPieceFixture } from '../../../examples/two-piece-fixture';
 import { contentValue, nativeSnapshot, resolvedNative } from '../../../reference/gltf/native';
 import { planeSupports } from '../../../reference/gltf/plane-supports';
 import { staticSwitch } from '../../../reference/gltf/static-switch';
-const selectedNative = await Bun.file(new URL('../../../construction/witness/resolved-supports.gltf',import.meta.url)).json();
+const selectedNative = await Bun.file(new URL('../../../assets/construction/resolved-supports.gltf',import.meta.url)).json();
 
 const pose = (x:number,y:number,z:number) => frame({translation:[x,y,z],rotation:[0,0,0,1]});
 // Authored native box evidence: six quad faces, expanded into ordinary triangles.

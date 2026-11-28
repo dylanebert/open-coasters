@@ -17,6 +17,9 @@ vertex. Degenerate XY edges are rejected.
 This contract covers selected curve geometry and connectivity, not filled
 regions, curve imaging, cubic curves, external composition, sweep behavior,
 USD recipe output, or USD loading in the Shallot demo.
+
+See assets/usd-section/PROVENANCE.md for the fixture, independent expectations,
+and commands to run the reader and checks from the repository root.
 """
 import argparse
 import json

@@ -117,7 +117,7 @@ test('independent native reader consumes resolved witness with no recipe executi
     const { content } = fixture();
     const construction = instance(content, [frame({ translation: [0, 1.5, 2], rotation: I }), frame({ translation: [2, 0, 0], rotation: [0, H, 0, H] })]);
     // A plain serialized glTF + embedded buffers goes through the existing independent Shallot reader.
-    const json = await Bun.file(new URL('../../../construction/witness/resolved-ties.gltf', import.meta.url)).json() as GltfJson;
+    const json = await Bun.file(new URL('../../../assets/construction/resolved-ties.gltf', import.meta.url)).json() as GltfJson;
     expect(json).toEqual(JSON.parse(JSON.stringify(resolvedNative(construction))));
     expect('groups' in json).toBe(false);
     const buffers = json.buffers!.map(b => Uint8Array.from(atob(b.uri!.split(',')[1]), c => c.charCodeAt(0)).buffer);

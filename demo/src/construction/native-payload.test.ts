@@ -1,7 +1,7 @@
 import { TIMEOUT } from "@dylanebert/shallot/testing";
 import { expect, test } from 'bun:test';
 import { nativeSnapshot, contentValue, snapshotBytes, resolvedNative, type ImmutableNativeSnapshot } from '../../../reference/gltf/native';
-const witness = await Bun.file(new URL('../../../construction/witness/resolved-ties.gltf', import.meta.url)).json();
+const witness = await Bun.file(new URL('../../../assets/construction/resolved-ties.gltf', import.meta.url)).json();
 function fixture(componentType = 5123) {
     const doc = structuredClone(witness), bytes = new Uint8Array(100), view = new DataView(bytes.buffer);
     // POSITION: bufferView offset 4, accessor offset 4, interleaved stride 16.

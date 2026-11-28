@@ -10,7 +10,7 @@ const root = new URL('../../public/assets/', import.meta.url);
 const json = await Bun.file(new URL('assembly-section.gltf', root)).json();
 const bytes = await Bun.file(new URL('assembly-section.bin', root)).arrayBuffer();
 const section = sampledSection(json,[bytes]);
-const doc = await Bun.file(new URL('../../../construction/witness/resolved-ties.gltf',import.meta.url)).json();
+const doc = await Bun.file(new URL('../../../assets/construction/resolved-ties.gltf',import.meta.url)).json();
 const raw = new Float32Array([.1,.2,.4,.4,.2,.4,.1,.5,.4]);
 doc.buffers = [{byteLength:raw.byteLength}]; doc.materials = [{pbrMetallicRoughness:{baseColorFactor:[.2,.3,.4,1]}},{pbrMetallicRoughness:{baseColorFactor:[.6,.7,.8,1]}}];
 const snapshot = nativeSnapshot(doc,[new Uint8Array(raw.buffer)]);

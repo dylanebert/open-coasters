@@ -8,10 +8,14 @@ import { render } from './page';
 import { buildPage } from '../scripts/build';
 const root=resolve(import.meta.dir,'../..');
 function fixture(run:(root:string)=>void){const dir=mkdtempSync(resolve(tmpdir(),'coasters-page-'));try{for(const name of ['spec.md','reference','assets'])cpSync(resolve(root,name),resolve(dir,name),{recursive:true,filter:s=>!s.includes('/node_modules')&&!s.includes('/out')&&!s.includes('/.git')});run(dir);}finally{rmSync(dir,{recursive:true,force:true});}}
-test('USD part rules and section reader are linked in both guide outputs', () => {
+test('USD bindings and section evidence are linked in both guide outputs', () => {
   const { html, llms } = render(root);
-  for (const [file, label] of [['part.md', 'part binding'], ['section.py', 'section reader']]) {
-    const url = `https://github.com/dylanebert/open-coasters/blob/main/reference/usd/${file}`;
+  for (const [file, label] of [
+    ['reference/usd/part.md', 'part binding'],
+    ['reference/usd/section.py', 'section reader'],
+    ['assets/usd-section/PROVENANCE.md', 'USD section fixture'],
+  ]) {
+    const url = `https://github.com/dylanebert/open-coasters/blob/main/${file}`;
     expect(html).toContain(`<a href="${url}">${label}</a>`);
     expect(llms).toContain(`[${label}](${url})`);
   }
