@@ -7,7 +7,7 @@ import { resolve } from 'node:path';
 import { render } from './page';
 import { buildPage } from '../scripts/build';
 const root=resolve(import.meta.dir,'../..');
-function fixture(run:(root:string)=>void){const dir=mkdtempSync(resolve(tmpdir(),'coasters-page-'));try{for(const name of ['spec.md',...render(root).sources.filter(s=>s!=='spec.md'),'part.ts','part.test.ts','part-rules.md','usd-binding.md','assets','demo','construction','examples','site'])cpSync(resolve(root,name),resolve(dir,name),{recursive:true,filter:s=>!s.includes('/node_modules')&&!s.includes('/out')&&!s.includes('/.git')});run(dir);}finally{rmSync(dir,{recursive:true,force:true});}}
+function fixture(run:(root:string)=>void){const dir=mkdtempSync(resolve(tmpdir(),'coasters-page-'));try{for(const name of ['spec.md',...render(root).sources.filter(s=>s!=='spec.md'),'part.ts','profile.ts','part.test.ts','part-rules.md','usd-binding.md','assets','demo','construction','examples','site'])cpSync(resolve(root,name),resolve(dir,name),{recursive:true,filter:s=>!s.includes('/node_modules')&&!s.includes('/out')&&!s.includes('/.git')});run(dir);}finally{rmSync(dir,{recursive:true,force:true});}}
 test('USD binding stays one link away in both guide outputs', () => {
   const { sources, html, llms } = render(root);
   const url = 'https://github.com/dylanebert/open-coasters/blob/main/usd-binding.md';
@@ -35,7 +35,7 @@ test('tagline and plain lead-in stay separate from the two linked bullets',()=>{
   expect(entries[1]?.[3]).toBe('how recipes for placing assets and generating geometry are defined');
 });
 test('purpose precedes scoped authoring references',()=>{
-  const {html}=render(root);
+  const {html,llms}=render(root);
   for(const [id,subject] of [['asset-contract','Assets'],['instance-contract','A part defines reusable geometry'],['profile-contract','Profiles'],['construction-contract','A recipe places parts or sweeps profiles along a path.']]) {
     const opening=html.split(`id="${id}">`)[1]!.split('</p>')[0]!;
     expect(opening).toContain(subject!);
@@ -44,8 +44,9 @@ test('purpose precedes scoped authoring references',()=>{
   const ordered=['id="asset-contract"','id="instance-contract"','assets/figures/tie-frame-light.png','id="profile-contract"','assets/figures/profile-light.png','id="asset-conventions"','id="construction-contract"'];
   for(let i=1;i<ordered.length;i++)expect(html.indexOf(ordered[i]!)).toBeGreaterThan(html.indexOf(ordered[i-1]!));
   expect(html).toContain('<h3 id="asset-conventions">shared conventions</h3>');
-  const partOpening=html.slice(html.indexOf('id="instance-contract"'),html.indexOf('id="profile-contract"'));
-  expect([...partOpening.matchAll(/href="([^"]+)"/g)].map(m=>m[1])).toEqual(['#construction-contract']);
+  const part=html.slice(html.indexOf('id="instance-contract"'),html.indexOf('id="profile-contract"'));
+  const partUrl='https://github.com/dylanebert/open-coasters/blob/main/part.ts';
+  expect([...part.matchAll(/href="([^"]+)"/g)].map(m=>m[1])).toEqual(['#construction-contract',partUrl]);
   const common=html.slice(html.indexOf('id="asset-conventions"'),html.indexOf('id="construction-contract"'));
   const rules=readFileSync(resolve(root,'asset-conventions.md'),'utf8').split('\n').filter(line=>line.startsWith('- ')).map(line=>line.slice(2));
   expect(rules).toHaveLength(3);
@@ -53,6 +54,15 @@ test('purpose precedes scoped authoring references',()=>{
   const profile=html.slice(html.indexOf('id="profile-contract"'),html.indexOf('id="asset-conventions"'));
   expect(profile.replace(/<[^>]*>/g,'').replace(/\s+/g,' ')).toContain('A sweep carries a profile along a path to generate geometry.');
   expect(profile).toContain('assets/figures/profile-light.png');
+  const profileUrl='https://github.com/dylanebert/open-coasters/blob/main/profile.ts';
+  expect([...profile.matchAll(/href="([^"]+)"/g)].map(m=>m[1])).toEqual([profileUrl]);
+  for(const [section,label,url] of [
+    [part,'Native glTF part contract',partUrl],
+    [profile,'Provisional matching-end glTF recovery',profileUrl],
+  ]) {
+    expect(section).toContain(`</div>\n\n<p><a href="${url}">${label}</a></p>`);
+    expect(llms).toContain(`</div>\n\n[${label}](${url})`);
+  }
 });
 test('each Contents source reaches HTML and complete LLM output',()=>fixture(dir=>{for(const source of render(dir).sources){const path=resolve(dir,source),text=readFileSync(path,'utf8');const marker='Mutation '+source;writeFileSync(path,text+'\n\n'+marker+'\n');const page=render(dir);expect(page.html).toContain(marker);expect(page.llms).toContain(marker);writeFileSync(path,text);}}));
 test('Contents determines order within the asset contract',()=>fixture(dir=>{const path=resolve(dir,'spec.md'),text=readFileSync(path,'utf8');writeFileSync(path,text.replace('   - [parts](instance-contract.md)\n   - [profiles](profile-contract.md)','   - [profiles](profile-contract.md)\n   - [parts](instance-contract.md)'));const page=render(dir);expect(page.sources.slice(2,4)).toEqual(['profile-contract.md','instance-contract.md']);expect(page.html.indexOf('id="profile-contract"')).toBeLessThan(page.html.indexOf('id="instance-contract"'));expect(page.llms.indexOf('# profiles')).toBeLessThan(page.llms.indexOf('# parts'));}));
