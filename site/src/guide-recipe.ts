@@ -1,6 +1,6 @@
-import { repeat } from '../../construction/repeat';
-import type { Content } from '../../construction/native';
-import type { Span } from '../../construction/geometry';
+import { repeat } from '../../reference/gltf/repeat';
+import type { Content } from '../../reference/gltf/native';
+import type { Span } from '../../reference/geometry';
 import { bankedLength, path } from '../../visualizer/model';
 
 export const defaultSpacing = .6;

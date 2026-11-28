@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { prepareProfileDocument, recoverProfile, type Point } from "./profile";
+import { recoverProfile, type Point } from "./reference/profile";
+import { prepareProfileDocument } from "./reference/gltf/profile";
 
 // Independently authored off-origin, metric sections; each wall has its own corners.
 const rectangle: Point[] = [[2, -1], [4, -1], [4, 2], [2, 2]];

@@ -1,6 +1,7 @@
-import { join, offsetFrames, sampleFrames, type Span } from '../../construction/geometry';
-import { contentValue, nativeSnapshot, readNative, snapshotBytes } from '../../construction/native';
-import { sweep } from '../../construction/sweep';
+import { offsetFrames, sampleFrames, type Span } from '../../reference/geometry';
+import { join } from '../../reference/gltf/placement';
+import { contentValue, nativeSnapshot, readNative, snapshotBytes } from '../../reference/gltf/native';
+import { sweep } from '../../reference/gltf/sweep';
 import { profile } from '../../examples/sweep-rail';
 import { path } from '../../visualizer/model';
 import { defaultSpacing, defaultTrackEnd, guideTies, linearRgba, wallColors } from './guide-recipe';

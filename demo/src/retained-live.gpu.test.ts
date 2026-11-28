@@ -8,7 +8,7 @@ import { TIMEOUT } from '@dylanebert/shallot/testing';
 import { initialConfiguration, effective } from './configuration';
 import { assemblyDefaults, packRails } from './assembly';
 import { constructDemo, diagnosticPost } from './construction-demo';
-import { readNative, contentValue } from '../../construction/native';
+import { readNative, contentValue } from '../../reference/gltf/native';
 import { loadSampledSection } from './sampled-section';
 import { liveScene } from './live';
 import { Scene } from './scene';

@@ -1,9 +1,10 @@
 import { TIMEOUT } from "@dylanebert/shallot/testing";
 import { expect, test } from 'bun:test';
 import { parseGltf, type GltfJson } from '@dylanebert/shallot/gltf';
-import { compose, offsetFrames, repeatDistances, frame, sampleFrames, instance, join, path, quaternion } from '../../../construction/geometry';
-import { constructionValue, contentValue, nativeSnapshot, resolvedNative, type Construction, type Content } from '../../../construction/native';
-import { repeat } from '../../../construction/repeat';
+import { compose, offsetFrames, repeatDistances, frame, sampleFrames, path, quaternion } from '../../../reference/geometry';
+import { instance, join } from '../../../reference/gltf/placement';
+import { constructionValue, contentValue, nativeSnapshot, resolvedNative, type Construction, type Content } from '../../../reference/gltf/native';
+import { repeat } from '../../../reference/gltf/repeat';
 const I = [0, 0, 0, 1], H = Math.SQRT1_2;
 const basePath = { distances: [0, 6], positions: [[0, 1.5, 0], [0, 1.5, 6]], rotations: [I, I] };
 function fixture() {

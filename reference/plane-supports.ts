@@ -1,7 +1,5 @@
 import { mapList } from './list';
-import { frame, instance, number, type Frame } from './geometry';
-import type { Content } from './native';
-import { requireDiagnosticPost } from './support-native';
+import { frame, number, type Frame } from './geometry';
 
 export type Plane = { readonly point: readonly number[]; readonly normal: readonly number[] };
 
@@ -20,10 +18,4 @@ export function supportPoses(attachments: readonly Frame[], terrain: Plane): rea
         if (a.rotation.some((x,i)=>x !== [0,0,0,1][i]) || a.translation[1]-terrain.point[1] !== 1.5) throw Error('incompatible rigid post height/orientation');
         return frame({translation:[a.translation[0],terrain.point[1],a.translation[2]],rotation:[0,0,0,1]});
     }));
-}
-
-export function planeSupports(attachments: readonly Frame[], terrain: Plane, post: Content) {
-    const poses = supportPoses(attachments, terrain);
-    requireDiagnosticPost(post);
-    return instance(post, poses);
 }

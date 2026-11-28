@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { readNative } from '../construction/native';
+  import { readNative } from '../reference/gltf/native';
   import { tieAt } from './model';
   import { axisColors, sampleColors, sceneGeometry, view } from './view';
   import { palettes } from './palettes';

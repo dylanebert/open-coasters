@@ -1,5 +1,3 @@
-import { requireStaticInstance, type NativeDocument } from "./part";
-
 /** Metric XY in an authored right-handed frame, +Z out of the plane. Never recentered. */
 export type Point = [number, number];
 export interface ProfileEdge {
@@ -19,41 +17,12 @@ export const profileTolerance = { position: 1e-6, normal: 1e-5 } as const;
 const fail = (reason: string): never => { throw new Error(`Profile: ${reason}`); };
 const near = (a: number, b: number, t: number = profileTolerance.position) => Math.abs(a - b) <= t;
 
-/** Provisional matching-end glTF capability, not universal profile validity.
- * Mutates only omitted primitive material assignments: one appended native glTF
- * default slot, distinct from all authored slots. Retains legacy document-only
- * static preflight (not nativeSnapshot's stricter byte/layout checks).
- * Refuses transforms, even identity fields, and attributes other than POSITION
- * and authored NORMAL. Native decoding remains the caller's responsibility.
- */
-export function prepareProfileDocument(json: NativeDocument): void {
-  requireStaticInstance(json);
-  for (const node of json.nodes ?? []) {
-    if (node.matrix || node.translation || node.rotation || node.scale)
-      fail("authored transforms unsupported; export section in the root frame");
-  }
-  let defaultMaterial: number | undefined;
-  for (const mesh of json.meshes ?? []) for (const primitive of mesh.primitives) {
-    // An empty core material expresses glTF's default, in a distinct table slot.
-    if (primitive.material === undefined) {
-      if (defaultMaterial === undefined) {
-        json.materials ??= [];
-        defaultMaterial = json.materials.push({}) - 1;
-      }
-      primitive.material = defaultMaterial;
-    }
-    if (Object.keys(primitive.attributes).some(key => key !== "POSITION" && key !== "NORMAL"))
-      fail("only POSITION and NORMAL attributes supported");
-    if (primitive.attributes.NORMAL === undefined) fail("authored NORMAL required");
-  }
-}
-
-/** Decoded triangles in native accessor order; flat finite XYZ arrays of equal
+/** Decoded triangles in caller order; flat finite XYZ arrays of equal
  * length, divisible by three. Indices are integer vertex offsets; material is
  * an integer table index. Empty geometry, invalid counts/indices and nonfinite
  * data throw. Each primitive/instance supplies its own material table index.
  * Identity grouping and mesh reuse are supported; overlapping walls fail.
- * Native glTF accessor/buffer decoding is outside this operation. */
+ * Format decoding is outside this operation. */
 export interface ProfileMesh {
   positions: ArrayLike<number>;
   normals: ArrayLike<number>;

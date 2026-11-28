@@ -1,7 +1,7 @@
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { contentValue, nativeSnapshot, resolvedNative } from '../construction/native';
+import { contentValue, nativeSnapshot, resolvedNative } from '../reference/gltf/native';
 import { defaultSpacing, placeTies } from './repeated-tie-recipe';
 
 // Run from the repository root. An optional argument substitutes your exported part.

@@ -1,6 +1,6 @@
 import { TIMEOUT } from "@dylanebert/shallot/testing";
 import { test, expect } from 'bun:test';
-import { repeatDistances, sampleFrames, frame, path, quaternion } from '../../../construction/geometry';
+import { repeatDistances, sampleFrames, frame, path, quaternion } from '../../../reference/geometry';
 const I = [0,0,0,1];
 const near = (a: readonly number[], b: readonly number[]) => a.forEach((x,i) => expect(Math.abs(x-b[i])).toBeLessThanOrEqual(1e-12));
 const bits = (x: number) => { const v = new DataView(new ArrayBuffer(8)); v.setFloat64(0,x); return v.getBigUint64(0); };

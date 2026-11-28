@@ -5,8 +5,8 @@ import { octEncodeNormal } from '@dylanebert/shallot/utils';
 import tgpu from 'typegpu';
 import * as d from 'typegpu/data';
 import * as std from 'typegpu/std';
-import { frame, rotate, type Frame } from '../../construction/geometry';
-import { sectionValue, type ConvexSection } from '../../construction/section';
+import { frame, rotate, type Frame } from '../../reference/geometry';
+import { sectionValue, type ConvexSection } from '../../reference/gltf/section';
 
 const layout=tgpu.bindGroupLayout({
     vertices:{storage:d.arrayOf(d.vec4u),access:'mutable'},

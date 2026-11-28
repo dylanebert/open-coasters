@@ -1,9 +1,9 @@
 import { frame as analyticFrame, length, rotation, placeLoopPosition, type Vec } from './track';
 import recorded from './loop-path.json';
-import { offsetFrames, sampleFrames, path, rotate, type Path, type Frame } from '../../construction/geometry';
-import { repeatFrames } from '../../construction/repeat';
-import { sweep } from '../../construction/sweep';
-import { snapshotBytes, type Construction } from '../../construction/native';
+import { offsetFrames, sampleFrames, path, rotate, type Path, type Frame } from '../../reference/geometry';
+import { repeatFrames } from '../../reference/repeat';
+import { sweep } from '../../reference/gltf/sweep';
+import { snapshotBytes, type Construction } from '../../reference/gltf/native';
 import { railAppearance } from './rail-material';
 export { railAppearance } from './rail-material';
 import type { ConvexSection } from './sampled-section';

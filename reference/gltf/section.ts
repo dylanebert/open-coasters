@@ -1,4 +1,4 @@
-import { mapList } from './list';
+import { mapList } from '../list';
 /** Structural native JSON input; no renderer dependency. */
 type GltfJson = { [key: string]: any };
 

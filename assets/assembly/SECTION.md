@@ -20,21 +20,21 @@ retained, not support for arbitrary hierarchies, transforms or numeric scales.
 what they establish; the native import's undirected graph does not establish
 serialization order.
 
-The [core sampled-section decoder](../../construction/section.ts) defines the
+The [core sampled-section decoder](../../reference/gltf/section.ts) defines the
 accepted geometry, accessor layout and tolerances. The
 [demo loader](../../demo/src/sampled-section.ts) fetches JSON and resolves
 external or data buffer URIs before decoding. Neither is a general glTF
 validator or an upload boundary. The convex, geometry-only subset is not a
 limit on valid glTF assets; it lets the sweep close the ends flat without
 inferring filled regions or holes. This binding does not replace or tighten
-[matching-end profile recovery](../../profile.ts), the Modern reader or existing
+[matching-end profile recovery](../../reference/profile.ts), the Modern reader or existing
 source examples.
 
 ## What the demo adds
 
 The [assembly adapter](../../demo/src/assembly.ts) chooses the path, rigid
 station frames and rail offsets. Both rails reuse the section at every station
-without changing its dimensions. The [sweep](../../construction/sweep.ts) adds
+without changing its dimensions. The [sweep](../../reference/gltf/sweep.ts) adds
 faceted walls and exposed flat closures, using an
 [untextured native rail/cap material](../../demo/src/rail-material.ts) chosen by
 the demo. Ties are separately placed static glTF meshes with native materials.

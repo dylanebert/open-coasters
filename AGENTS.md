@@ -2,13 +2,13 @@
 
 `README.md` is reserved for the person's front page. Keep agent instructions here or in scoped `AGENTS.md` files, not parallel user guides.
 
-[spec.md](spec.md) is the source for the published guide; its section order is the reading order. `part.ts` owns the native part contract; `profile.ts` owns the provisional matching-end profile contract and recovery. Source evidence, reproduction and notices live with each asset under `assets/`.
+[spec.md](spec.md) is the source for the published guide; its section order is the reading order. In `reference/`, keep an operation outside `gltf/` and `usd/` only if neither its inputs nor its outputs depend on a format. Keep asset evidence, reproduction and notices under `assets/`.
 
 ## Development and checks
 
 The root checks cover the inward asset contracts, recipe examples and one-tie capture poses without a renderer. From `demo/`, `bun test ./tools/normal-track.test.ts` checks native export and inspection at the command boundary.
 
-After installing `demo/` dependencies, `bun check -p demo/tsconfig.json ./profile.ts ./profile.test.ts` checks the profile owner and assertions with the existing Bun typings.
+After installing `demo/` dependencies, `bun check -p demo/tsconfig.json ./reference/profile.ts ./reference/gltf/profile.ts ./profile.test.ts` checks profile recovery, glTF preflight and their assertions with the existing Bun typings.
 
 From `demo/`, with Bun 1.4.4 or newer:
 
@@ -39,4 +39,4 @@ Install `demo/` dependencies before `bun run build`. `bun run preview` serves th
 
 For the one-tie still, build and serve `visualizer/` separately. From `visualizer/`, run `VISUALIZER_URL=<served app URL> bun run capture` on the GPU host.
 
-Pre-land check: `bun test ./part.test.ts ./profile.test.ts ./examples/one-tie.test.ts ./examples/repeated-tie.test.ts ./visualizer/model.test.ts && cd demo && bun install --frozen-lockfile && bun check -p tsconfig.json ../profile.ts ../profile.test.ts && bun check && bun run typecheck && bun run test && bun test ./tools/normal-track.test.ts && cd ../site && bun install --frozen-lockfile && bun run test`.
+Pre-land check: `bun test ./part.test.ts ./profile.test.ts ./examples/one-tie.test.ts ./examples/repeated-tie.test.ts ./visualizer/model.test.ts && cd demo && bun install --frozen-lockfile && bun check -p tsconfig.json ../reference/profile.ts ../reference/gltf/profile.ts ../profile.test.ts && bun check && bun run typecheck && bun run test && bun test ./tools/normal-track.test.ts && cd ../site && bun install --frozen-lockfile && bun run test`.

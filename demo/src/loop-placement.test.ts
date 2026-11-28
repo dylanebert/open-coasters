@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { frame } from './track';
 import { assemblyPath } from './assembly';
-import { sampleFrames } from '../../construction/geometry';
+import { sampleFrames } from '../../reference/geometry';
 
 for (const consumer of ['track', 'assembly'] as const) test(`${consumer}: canonical recorded crown centers X/Z without changing height`, () => {
   const station = 54.2626412148;

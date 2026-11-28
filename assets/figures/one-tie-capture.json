@@ -1,7 +1,7 @@
 {
   "command": "cd visualizer && VISUALIZER_URL=<built app URL> bun run capture",
   "recipe": "examples/one-tie.ts",
-  "recipeSha256": "bc414c8a0895854772e82f6ef31314e1c3bdeb1d99c4fdef154e6a4e51df0f87",
+  "recipeSha256": "cbfbfdb597ebbb4febc46cf4e8bee9cd8fff8c3c72bf9373707023832c8f3ff8",
   "captures": [
     {
       "file": "one-tie-light.png",

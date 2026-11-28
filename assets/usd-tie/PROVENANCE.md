@@ -5,7 +5,7 @@ Original synthetic geometry and material, MIT under the repository [license](../
 [tie.usda](tie.usda) directly. The checked-in file is the native export, unedited.
 It is Z-up with `metersPerUnit = 0.01`: the exporter represents the unit conversion
 in the root transform, without rewriting the mesh-local point coordinates.
-The [USD part binding](../../usd-binding.md#parts) defines the delivery rules.
+The [USD part binding](../../reference/usd/part.md) defines the delivery rules.
 
 ## Independent expectations
 

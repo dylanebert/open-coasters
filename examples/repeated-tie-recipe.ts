@@ -1,6 +1,6 @@
-import { path } from '../construction/geometry';
-import type { Content } from '../construction/native';
-import { repeat } from '../construction/repeat';
+import { path } from '../reference/geometry';
+import type { Content } from '../reference/gltf/native';
+import { repeat } from '../reference/gltf/repeat';
 
 // Extend tie sampling 1 mm past the rail end for the half-open span.
 const trackPath = path({

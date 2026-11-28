@@ -4,7 +4,7 @@ import { Tonemapping, TonemappingMethod, attachTexture, captureTexture } from '@
 import { openGpuApp } from '@dylanebert/shallot/testing/gpu';
 import sharp from 'sharp';
 import { resolve } from 'node:path';
-import { nativeURL, resolvedNative, type Construction } from '../../construction/native';
+import { nativeURL, resolvedNative, type Construction } from '../../reference/gltf/native';
 import { view, project } from '../../visualizer/view';
 import { cameraConfiguration, cameraTransform, palettes } from '../src/plate';
 import { wallColors } from '../src/profile-extrusion';

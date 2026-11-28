@@ -1,5 +1,5 @@
-import { mapList } from './list';
-import { frame, rotate, type Frame } from './geometry';
+import { mapList } from '../list';
+import { frame, rotate, type Frame } from '../geometry';
 import { contentValue, nativeSnapshot, type ImmutableNativeSnapshot, type Construction } from './native';
 import { sectionValue, type ConvexSection } from './section';
 /** Select an opaque, untextured core material by snapshot identity and index. */

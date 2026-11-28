@@ -1,8 +1,9 @@
 import { expect, test } from 'bun:test';
-import { join, offsetFrames, rotate, sampleFrames } from '../../construction/geometry';
-import { resolvedNative, snapshotBytes, type Construction } from '../../construction/native';
-import { repeat } from '../../construction/repeat';
-import { sweep } from '../../construction/sweep';
+import { offsetFrames, rotate, sampleFrames } from '../../reference/geometry';
+import { join } from '../../reference/gltf/placement';
+import { resolvedNative, snapshotBytes, type Construction } from '../../reference/gltf/native';
+import { repeat } from '../../reference/gltf/repeat';
+import { sweep } from '../../reference/gltf/sweep';
 import { tieAt } from '../../visualizer/model';
 import { project, view } from '../../visualizer/view';
 import { defaultSpacing, defaultTrackEnd, firstRail, joinedTrack, loadTrackInputs, repeatedTies } from './track-recipes';

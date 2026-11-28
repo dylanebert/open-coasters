@@ -1,13 +1,14 @@
 import { TIMEOUT } from "@dylanebert/shallot/testing";
 import { expect, test } from 'bun:test';
-import { frame, instance, join, path } from '../../../construction/geometry';
-import { normalTrack } from '../../../construction/normal-track';
-import { sampledSection } from '../../../construction/section';
-import { materialValue } from '../../../construction/sweep';
+import { frame, path } from '../../../reference/geometry';
+import { instance, join } from '../../../reference/gltf/placement';
+import { normalTrack } from '../../../reference/gltf/normal-track';
+import { sampledSection } from '../../../reference/gltf/section';
+import { materialValue } from '../../../reference/gltf/sweep';
 import { twoPieceFixture } from '../../../examples/two-piece-fixture';
-import { contentValue, nativeSnapshot, resolvedNative } from '../../../construction/native';
-import { planeSupports } from '../../../construction/plane-supports';
-import { staticSwitch } from '../../../construction/static-switch';
+import { contentValue, nativeSnapshot, resolvedNative } from '../../../reference/gltf/native';
+import { planeSupports } from '../../../reference/gltf/plane-supports';
+import { staticSwitch } from '../../../reference/gltf/static-switch';
 const selectedNative = await Bun.file(new URL('../../../construction/witness/resolved-supports.gltf',import.meta.url)).json();
 
 const pose = (x:number,y:number,z:number) => frame({translation:[x,y,z],rotation:[0,0,0,1]});

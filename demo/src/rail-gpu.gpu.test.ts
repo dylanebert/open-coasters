@@ -6,11 +6,11 @@ import { TIMEOUT } from '@dylanebert/shallot/testing';
 import { decodePos } from '@dylanebert/shallot/mesh';
 import { octDecodeNormal } from '@dylanebert/shallot/utils';
 import { MeshPreprocessSystem } from '@dylanebert/shallot/standard/rendering';
-import { sampleFrames, path, offsetFrames, type Frame } from '../../construction/geometry';
-import { sampledSection } from '../../construction/section';
+import { sampleFrames, path, offsetFrames, type Frame } from '../../reference/geometry';
+import { sampledSection } from '../../reference/gltf/section';
 import { forceColor } from './loop-force';
-import { sweep } from '../../construction/sweep';
-import { nativeSnapshot } from '../../construction/native';
+import { sweep } from '../../reference/gltf/sweep';
+import { nativeSnapshot } from '../../reference/gltf/native';
 import { railGpu, RailGpu, RailEmitSystem } from './rail-gpu';
 
 const evidence=process.env.RAIL_GPU_EVIDENCE;

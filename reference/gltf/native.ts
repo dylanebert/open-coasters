@@ -1,7 +1,7 @@
-import { mapList } from './list';
-import { frame, type Frame } from './geometry';
-import { isNativeSnapshot, nativeSnapshot, type NativeDocument, type ImmutableNativeSnapshot } from '../part';
-export { nativeSnapshot, type NativeDocument, type ImmutableNativeSnapshot } from '../part';
+import { mapList } from '../list';
+import { frame, type Frame } from '../geometry';
+import { isNativeSnapshot, nativeSnapshot, type NativeDocument, type ImmutableNativeSnapshot } from './part';
+export { nativeSnapshot, type NativeDocument, type ImmutableNativeSnapshot } from './part';
 export type Content = { readonly snapshot: ImmutableNativeSnapshot };
 export type Construction = { readonly placements: readonly { readonly content: Content; readonly frame: Frame }[] };
 const assert = (ok: unknown, cause: string): void => {

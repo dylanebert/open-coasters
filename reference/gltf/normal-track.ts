@@ -1,5 +1,6 @@
-import { mapList } from './list';
-import { frame, fullSpan, instance, join, number, offsetFrames, path, railOffsets, type Path, type Span, type Frame } from './geometry';
+import { mapList } from '../list';
+import { frame, fullSpan, number, offsetFrames, path, railOffsets, type Path, type Span, type Frame } from '../geometry';
+import { instance, join } from './placement';
 import type { Content, Construction } from './native';
 import type { ConvexSection } from './section';
 import { sweep, type Material } from './sweep';

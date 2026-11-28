@@ -1,6 +1,6 @@
 # Open glTF capability decisions
 
-The [part contract](part.ts) owns the current provisional binding and its checks.
+The [part contract](reference/gltf/part.ts) owns the current provisional binding and its checks.
 These decisions are open; the reference reader’s refusals are not a portable
 asset whitelist.
 
@@ -15,7 +15,7 @@ asset whitelist.
 [Shared asset conventions](spec.md#asset-conventions) rule out recentering and
 normalization. A checked part is not a substitute for full Khronos glTF validation.
 
-[Native URL loading](construction/native.ts) resolves explicit external or data-URI
+[Native URL loading](reference/gltf/native.ts) resolves explicit external or data-URI
 buffers; the part core takes supplied bytes. The [Shallot demo](demo/src/live.ts)
 requires decomposable TRS for rendering. That requirement, GPU packing, and
 resource budgets are consumer concerns, not part conformance rules.

@@ -3,7 +3,7 @@ import unittest
 
 from pxr import Gf, Sdf, Usd, UsdGeom
 
-from check_section import read_section
+from reference.usd.section import read_section
 
 FIXTURE = Path(__file__).with_name('section.usda')
 FRAME = '/Source/Frame'

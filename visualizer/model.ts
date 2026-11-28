@@ -1,6 +1,6 @@
 import { oneTie } from '../examples/one-tie';
-import type { Path } from '../construction/geometry';
-import type { Content } from '../construction/native';
+import type { Path } from '../reference/geometry';
+import type { Content } from '../reference/gltf/native';
 
 const radius = 6;
 const headingAt = (distance: number) => distance / radius - .18;

@@ -2,7 +2,7 @@
 
 [section.usda](section.usda) supplies a frame within a transformed parent. The
 frame has an open strip and an unselected curve as direct children, and two
-closed loops under a transformed child. The [USD binding](../../usd-binding.md#sections) defines what is read
+closed loops under a transformed child. The [USD section binding](../../reference/usd/section.py) defines what is read
 from the selected geometry.
 
 ## Independent expectations
@@ -22,9 +22,9 @@ invocation and all 14 tests passed for the binding draft with Python 3.14.8
 and OpenUSD 26.08, using the preload described below.
 
 ```sh
-python -B assets/usd-section/check_section.py assets/usd-section/section.usda \
+python -B reference/usd/section.py assets/usd-section/section.usda \
   /Source/Frame /Source/Frame/Strip /Source/Frame/Offset/Loops
-python -B assets/usd-section/test_section.py -v
+python -B -m unittest assets/usd-section/test_section.py -v
 ```
 
 If importing `pxr` fails with a static TLS error, see the

@@ -1,7 +1,7 @@
 import { Camera, CameraMode, DirectionalLight, GlobalAmbientLight, StandardRenderer, StandardRenderingPlugin, Transform, createApp, lookAtRotation, resetInterpolation } from '@dylanebert/shallot';
 import { Tonemapping, TonemappingMethod, attachTexture, captureTexture } from '@dylanebert/shallot/rendering';
 import { loadGltfScene, spawnGltfScene } from '@dylanebert/shallot/gltf';
-import { nativeURL, type Construction } from '../construction/native';
+import { nativeURL, type Construction } from '../reference/gltf/native';
 import { view } from './view';
 
 export async function openScene(canvas: HTMLCanvasElement, construction: Construction, bg: string) {

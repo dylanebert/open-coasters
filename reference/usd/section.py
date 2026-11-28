@@ -1,4 +1,23 @@
-"""Read explicitly selected static linear section geometry with OpenUSD."""
+"""Read explicitly selected static linear section geometry with OpenUSD.
+
+In a standalone stage, select an Xform frame and one or more distinct descendant
+BasisCurves prims by absolute prim path. Author positive finite metersPerUnit and
+Y or Z upAxis. The frame transform must be invertible. Transform each point from
+curve-local to stage coordinates, then to frame-local coordinates, and multiply
+by metersPerUnit. Reject points more than 1e-6 m off frame-local XY. Stage up does
+not rotate section XY. The separate Gf row-vector frame-to-world matrix retains
+source stage axes, with translation in meters.
+
+For static linear curves, curveVertexCounts splits each prim's ordered points.
+Return curves in prim selection order, then in authored order within each prim.
+Nonperiodic curves are open with at least two vertices; periodic curves are
+closed with at least three, joined last to first without repeating the first
+vertex. Degenerate XY edges are rejected.
+
+This contract covers selected curve geometry and connectivity, not filled
+regions, curve imaging, cubic curves, external composition, sweep behavior,
+USD recipe output, or USD loading in the Shallot demo.
+"""
 import argparse
 import json
 from math import isfinite
@@ -124,7 +143,7 @@ def read_section(stage, frame_path, curve_paths):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__, epilog=(
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0], epilog=(
         'Outputs frame-local XY and a separate Gf row-vector placement. '
         'Does not validate the full stage or check filled regions, appearance, or sweep behavior.'))
     parser.add_argument('stage')

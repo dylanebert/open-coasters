@@ -1,6 +1,7 @@
 import { loadGltf, type GltfJson, type GltfMaterial } from "@dylanebert/shallot/gltf";
-import { prepareProfileDocument, recoverProfile, type Profile as CoreProfile } from "../../profile";
-export { profileTolerance, type Point, type ProfileEdge } from "../../profile";
+import { recoverProfile, type Profile as CoreProfile } from "../../reference/profile";
+import { prepareProfileDocument } from "../../reference/gltf/profile";
+export { profileTolerance, type Point, type ProfileEdge } from "../../reference/profile";
 export type Profile = CoreProfile<GltfMaterial>;
 
 /** Transport, native glTF decoding and renderer material conversion for the demo. */

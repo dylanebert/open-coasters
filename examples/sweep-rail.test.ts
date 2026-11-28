@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { snapshotBytes } from '../construction/native';
+import { snapshotBytes } from '../reference/gltf/native';
 import { railAppearance as metal } from '../demo/src/rail-material';
 import { frames, rail } from './sweep-rail';
 

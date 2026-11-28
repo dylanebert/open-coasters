@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { contentValue, nativeSnapshot, resolvedNative } from '../construction/native';
+import { contentValue, nativeSnapshot, resolvedNative } from '../reference/gltf/native';
 import { oneTie } from './one-tie';
 
 // Eight metres along −Z, with a 120° bank about the travel axis.

@@ -1,4 +1,4 @@
-import { rotate, type Frame } from '../construction/geometry';
+import { rotate, type Frame } from '../reference/geometry';
 import { path } from './model';
 
 export const axisColors = ['#cc241d', '#6b9d65', '#458588'] as const;

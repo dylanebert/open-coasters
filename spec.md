@@ -21,7 +21,7 @@ in this doc:
 Assets are reusable parts and profiles, independent of a track layout or
 placement recipe.
 
-For USD files, see the [USD asset binding](usd-binding.md).
+For USD files, see the [part binding](reference/usd/part.md) and [section reader](reference/usd/section.py).
 
 ### parts <a name="instance-contract"></a>
 
@@ -39,7 +39,7 @@ A part defines reusable geometry, materials and hierarchy. A
 </picture>
 </div>
 
-[Native glTF part contract](part.ts)
+[Native glTF part contract](reference/gltf/part.ts)
 
 ### profiles <a name="profile-contract"></a>
 
@@ -58,7 +58,7 @@ path to generate geometry.
 </picture>
 </div>
 
-[Provisional matching-end glTF recovery](profile.ts)
+[Provisional matching-end recovery](reference/profile.ts) · [glTF profile preflight](reference/gltf/profile.ts)
 
 ### shared conventions <a name="asset-conventions"></a>
 
@@ -203,8 +203,8 @@ Only the ties inside the span are left out. The rails and the remaining ties sta
 
 | function | returns |
 | --- | --- |
-| <span id="placement-reference--sampleframes">[`sampleFrames`](construction/geometry.ts)</span>`(path, distances)` | a frame at each requested distance |
-| <span id="placement-reference--instance">[`instance`](construction/geometry.ts)</span>`(content, frames)` | one placement per frame |
-| <span id="placement-reference--repeat">[`repeat`](construction/repeat.ts)</span>`(content, options)` | placements at evenly spaced candidates that pass the span filters |
-| <span id="placement-reference--sweep">[`sweep`](construction/sweep.ts)</span>`(section, frames, material)` | one placement of geometry swept from a [decoded section](construction/section.ts) through ordered [frames](construction/geometry.ts) |
-| <span id="placement-reference--join">[`join`](construction/geometry.ts)</span>`(constructions)` | placements combined in input order |
+| <span id="placement-reference--sampleframes">[`sampleFrames`](reference/geometry.ts)</span>`(path, distances)` | a frame at each requested distance |
+| <span id="placement-reference--instance">[`instance`](reference/gltf/placement.ts)</span>`(content, frames)` | one placement per frame |
+| <span id="placement-reference--repeat">[`repeat`](reference/gltf/repeat.ts)</span>`(content, options)` | placements at evenly spaced candidates that pass the span filters |
+| <span id="placement-reference--sweep">[`sweep`](reference/gltf/sweep.ts)</span>`(section, frames, material)` | one placement of geometry swept from a [decoded section](reference/gltf/section.ts) through ordered [frames](reference/geometry.ts) |
+| <span id="placement-reference--join">[`join`](reference/gltf/placement.ts)</span>`(constructions)` | placements combined in input order |

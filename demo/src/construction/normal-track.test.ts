@@ -1,11 +1,11 @@
 import { TIMEOUT } from "@dylanebert/shallot/testing";
 import { test, expect } from 'bun:test';
-import { normalTrack, stationGap } from '../../../construction/normal-track';
-import { sampledSection } from '../../../construction/section';
-import { sweep, materialValue } from '../../../construction/sweep';
-import type { Construction } from '../../../construction/native';
-import { nativeSnapshot, contentValue, resolvedNative, snapshotBytes } from '../../../construction/native';
-import { frame, path, offsetFrames, rotate } from '../../../construction/geometry';
+import { normalTrack, stationGap } from '../../../reference/gltf/normal-track';
+import { sampledSection } from '../../../reference/gltf/section';
+import { sweep, materialValue } from '../../../reference/gltf/sweep';
+import type { Construction } from '../../../reference/gltf/native';
+import { nativeSnapshot, contentValue, resolvedNative, snapshotBytes } from '../../../reference/gltf/native';
+import { frame, path, offsetFrames, rotate } from '../../../reference/geometry';
 const root = new URL('../../public/assets/', import.meta.url);
 const json = await Bun.file(new URL('assembly-section.gltf', root)).json();
 const bytes = await Bun.file(new URL('assembly-section.bin', root)).arrayBuffer();

@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { nativeSnapshot } from '../construction/native';
-import { rotate } from '../construction/geometry';
+import { nativeSnapshot } from '../reference/gltf/native';
+import { rotate } from '../reference/geometry';
 import { tieAt, path } from './model';
 import { frameGlyphs, project, sceneGeometry, view } from './view';
 

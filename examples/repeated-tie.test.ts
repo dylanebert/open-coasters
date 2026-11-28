@@ -2,8 +2,8 @@ import { expect, test } from 'bun:test';
 import { lstatSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { nativeSnapshot, resolvedNative } from '../construction/native';
-import { rotate } from '../construction/geometry';
+import { nativeSnapshot, resolvedNative } from '../reference/gltf/native';
+import { rotate } from '../reference/geometry';
 import { defaultSpacing, placeTies } from './repeated-tie-recipe';
 
 // Literal analytic expectations, independent of the policy's sampling helpers.

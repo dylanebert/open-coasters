@@ -1,9 +1,10 @@
 import { expect, test } from 'bun:test';
 import { TIMEOUT } from '@dylanebert/shallot/testing';
 import { loadGltf } from '@dylanebert/shallot/gltf';
-import { nativeSnapshot, readNative, nativeURL, snapshotBytes, contentValue, resolvedNative } from '../../../construction/native';
-import { frame, instance, join } from '../../../construction/geometry';
-import { nativeSnapshot as partSnapshot } from '../../../part';
+import { nativeSnapshot, readNative, nativeURL, snapshotBytes, contentValue, resolvedNative } from '../../../reference/gltf/native';
+import { frame } from '../../../reference/geometry';
+import { instance, join } from '../../../reference/gltf/placement';
+import { nativeSnapshot as partSnapshot } from '../../../reference/gltf/part';
 
 const positions=new Float32Array([1,0,0,0,2,0,0,0,3]);
 const normals=new Float32Array([0,0,1,0,0,1,0,0,1]);

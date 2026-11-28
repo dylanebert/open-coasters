@@ -7,12 +7,14 @@ import { resolve } from 'node:path';
 import { render } from './page';
 import { buildPage } from '../scripts/build';
 const root=resolve(import.meta.dir,'../..');
-function fixture(run:(root:string)=>void){const dir=mkdtempSync(resolve(tmpdir(),'coasters-page-'));try{for(const name of ['spec.md','part.ts','profile.ts','usd-binding.md','assets','construction'])cpSync(resolve(root,name),resolve(dir,name),{recursive:true,filter:s=>!s.includes('/node_modules')&&!s.includes('/out')&&!s.includes('/.git')});run(dir);}finally{rmSync(dir,{recursive:true,force:true});}}
-test('USD binding stays one link away in both guide outputs', () => {
+function fixture(run:(root:string)=>void){const dir=mkdtempSync(resolve(tmpdir(),'coasters-page-'));try{for(const name of ['spec.md','reference','assets'])cpSync(resolve(root,name),resolve(dir,name),{recursive:true,filter:s=>!s.includes('/node_modules')&&!s.includes('/out')&&!s.includes('/.git')});run(dir);}finally{rmSync(dir,{recursive:true,force:true});}}
+test('USD part rules and section reader are linked in both guide outputs', () => {
   const { html, llms } = render(root);
-  const url = 'https://github.com/dylanebert/open-coasters/blob/main/usd-binding.md';
-  expect(html).toContain(`<a href="${url}">USD asset binding</a>`);
-  expect(llms).toContain(`[USD asset binding](${url})`);
+  for (const [file, label] of [['part.md', 'part binding'], ['section.py', 'section reader']]) {
+    const url = `https://github.com/dylanebert/open-coasters/blob/main/reference/usd/${file}`;
+    expect(html).toContain(`<a href="${url}">${label}</a>`);
+    expect(llms).toContain(`[${label}](${url})`);
+  }
 });
 test('shared figure layout retains distinct tie and profile semantic groups',()=>{
  const {html}=render(root);
@@ -44,7 +46,7 @@ test('purpose precedes scoped authoring references',()=>{
   for(let i=1;i<ordered.length;i++)expect(html.indexOf(ordered[i]!)).toBeGreaterThan(html.indexOf(ordered[i-1]!));
   expect(html).toContain('<h3 id="asset-conventions">shared conventions</h3>');
   const part=html.slice(html.indexOf('id="instance-contract"'),html.indexOf('id="profile-contract"'));
-  const partUrl='https://github.com/dylanebert/open-coasters/blob/main/part.ts';
+  const partUrl='https://github.com/dylanebert/open-coasters/blob/main/reference/gltf/part.ts';
   expect([...part.matchAll(/href="([^"]+)"/g)].map(m=>m[1])).toEqual(['#construction-contract',partUrl]);
   const common=html.slice(html.indexOf('id="asset-conventions"'),html.indexOf('id="construction-contract"'));
   const rules=[...common.matchAll(/<li>([^<]+)<\/li>/g)].map(m=>m[1]!);
@@ -57,15 +59,13 @@ test('purpose precedes scoped authoring references',()=>{
   const profile=html.slice(html.indexOf('id="profile-contract"'),html.indexOf('id="asset-conventions"'));
   expect(profile.replace(/<[^>]*>/g,'').replace(/\s+/g,' ')).toContain('A sweep carries a profile along a path to generate geometry.');
   expect(profile).toContain('assets/figures/profile-light.png');
-  const profileUrl='https://github.com/dylanebert/open-coasters/blob/main/profile.ts';
-  expect([...profile.matchAll(/href="([^"]+)"/g)].map(m=>m[1])).toEqual([profileUrl]);
-  for(const [section,label,url] of [
-    [part,'Native glTF part contract',partUrl],
-    [profile,'Provisional matching-end glTF recovery',profileUrl],
-  ]) {
-    expect(section).toContain(`</div>\n\n<p><a href="${url}">${label}</a></p>`);
-    expect(llms).toContain(`</div>\n\n[${label}](${url})`);
-  }
+  const profileUrl='https://github.com/dylanebert/open-coasters/blob/main/reference/profile.ts';
+  const preflightUrl='https://github.com/dylanebert/open-coasters/blob/main/reference/gltf/profile.ts';
+  expect([...profile.matchAll(/href="([^"]+)"/g)].map(m=>m[1])).toEqual([profileUrl, preflightUrl]);
+  expect(part).toContain(`</div>\n\n<p><a href="${partUrl}">Native glTF part contract</a></p>`);
+  expect(llms).toContain(`</div>\n\n[Native glTF part contract](${partUrl})`);
+  expect(profile).toContain(`</div>\n\n<p><a href="${profileUrl}">Provisional matching-end recovery</a> · <a href="${preflightUrl}">glTF profile preflight</a></p>`);
+  expect(llms).toContain(`</div>\n\n[Provisional matching-end recovery](${profileUrl}) · [glTF profile preflight](${preflightUrl})`);
 });
 test('published headings keep their order, hierarchy and public anchors', () => {
   const { html, llms } = render(root);
@@ -171,20 +171,20 @@ test('recipes link to their function entries in the following section',()=>{
   expect(table).toContain('<th>function</th>\n<th>returns</th>');
   expect(llms).toContain('| function | returns |');
   for (const [fn, [owner, args]] of Object.entries({
-    sampleFrames: ['geometry', 'path, distances'], instance: ['geometry', 'content, frames'],
-    repeat: ['repeat', 'content, options'], sweep: ['sweep', 'section, frames, material'],
-    join: ['geometry', 'constructions'],
+    sampleFrames: ['geometry', 'path, distances'], instance: ['gltf/placement', 'content, frames'],
+    repeat: ['gltf/repeat', 'content, options'], sweep: ['gltf/sweep', 'section, frames, material'],
+    join: ['gltf/placement', 'constructions'],
   })) {
     const fragment = fn.toLowerCase();
     const id = `placement-reference--${fragment}`;
-    const source = `https://github.com/dylanebert/open-coasters/blob/main/construction/${owner}.ts`;
+    const source = `https://github.com/dylanebert/open-coasters/blob/main/reference/${owner}.ts`;
     expect(table).toContain(`<td><span id="${id}"><a href="${source}"><code>${fn}</code></a></span><code>(${args})</code></td>`);
     expect(llms).toContain(`| [\`${fn}\`](${source})\`(${args})\` |`);
     if (fn === 'sweep' || fn === 'join') continue;
     expect(recipe).toContain(`href="#${id}"><code>${fn}</code>`);
     expect(llms).toContain(`[\`${fn}\`](/open-coasters/#${id})`);
   }
-  const section = 'https://github.com/dylanebert/open-coasters/blob/main/construction/section.ts';
+  const section = 'https://github.com/dylanebert/open-coasters/blob/main/reference/gltf/section.ts';
   expect(table).toContain(`<a href="${section}">decoded section</a>`);
   expect(llms).toContain(`[decoded section](${section})`);
   expect(recipe).not.toMatch(/Run only recipes|examples\/repeated-tie(?:-recipe)?\.ts/);

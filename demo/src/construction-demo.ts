@@ -1,8 +1,9 @@
 import diagnosticSource from '../../construction/witness/resolved-supports.gltf?raw';
-import { normalTrack, stationGap } from '../../construction/normal-track';
-import { planeSupports } from '../../construction/plane-supports';
-import { sampleFrames, join } from '../../construction/geometry';
-import { nativeSnapshot, type Construction, type Content } from '../../construction/native';
+import { normalTrack, stationGap } from '../../reference/gltf/normal-track';
+import { planeSupports } from '../../reference/gltf/plane-supports';
+import { sampleFrames } from '../../reference/geometry';
+import { join } from '../../reference/gltf/placement';
+import { nativeSnapshot, type Construction, type Content } from '../../reference/gltf/native';
 import { postDefaults, gapDefaults, assemblyDefaults, resolveAssembly, railAppearance, type Assembly } from './assembly';
 import type { ConvexSection } from './sampled-section';
 const diagnosticDocument=JSON.parse(diagnosticSource);

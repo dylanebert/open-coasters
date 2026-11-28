@@ -5,7 +5,7 @@ import { loopForces, normalForce, forceColor } from './loop-force';
 import { assemblyDefaults, packRails, railAppearance, resolveAssembly } from './assembly';
 import { rotation } from './track';
 import { loadSampledSection } from './sampled-section';
-import { sweep } from '../../construction/sweep';
+import { sweep } from '../../reference/gltf/sweep';
 const section = await loadSampledSection(new URL('../public/assets/assembly-section.gltf',import.meta.url));
 
 // Authored targets are an expectation, never the production field. The separate

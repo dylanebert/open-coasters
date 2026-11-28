@@ -1,5 +1,6 @@
-import { compose, frame, instance, join, type Frame } from '../construction/geometry';
-import type { Construction } from '../construction/native';
+import { compose, frame, type Frame } from '../reference/geometry';
+import { instance, join } from '../reference/gltf/placement';
+import type { Construction } from '../reference/gltf/native';
 
 /** Resolve the two fixture-local pieces at one pose; fixed geometry is composed separately. */
 export function twoPieceFixture(pose: Frame, pieces: readonly [Construction, Construction]): Construction {

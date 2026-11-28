@@ -1,5 +1,4 @@
 import { mapList } from './list';
-import { contentValue, constructionValue, type Content, type Construction } from './native';
 /** A rigid pose: XYZ translation in metres and unit XYZW rotation, without scale. */
 export type Frame = { readonly translation: readonly number[]; readonly rotation: readonly number[] };
 /** At least two poses with supplied stations in metres, strictly increasing from zero. */
@@ -96,14 +95,6 @@ export function sampleFrames(source: Path, distances: readonly number[]): readon
 }
 /** Compose path frame × local frame before applying the authored hierarchy. */
 export function offsetFrames(frames: readonly Frame[], local: Frame): readonly Frame[] { const b = frame(local); return Object.freeze(mapList(frames, 'offset frames', f => composeChecked(frame(f), b))); }
-/** Place whole selected native content without changing its scale, origin or hierarchy. */
-export function instance(content: Content, frames: readonly Frame[]): Construction {
-    const placements = mapList(frames, 'instance frames', f => ({ content, frame: frame(f) }));
-    if (placements.length === 0) contentValue(content);
-    return constructionValue({ placements });
-}
-/** Concatenate placements in input order, keeping duplicates and snapshot identities. */
-export function join(constructions: readonly Construction[]): Construction { return constructionValue({ placements: mapList(constructions, 'constructions', c => constructionValue(c).placements).flat() }); }
 export function fullSpan(length: number): readonly Span[] { number(length); if (length <= 0) throw Error('positive length required'); return Object.freeze([span({ start: 0, end: length })]); }
 /** Track frames use +X right, +Y up and −Z forward. Offset each rail by half the separation. */
 export function railOffsets(separation: number): { left: Frame; right: Frame } { number(separation); if (separation <= 0) throw Error('positive separation required'); return Object.freeze({ left: frame({ translation: [-separation/2, 0, 0], rotation: [0,0,0,1] }), right: frame({ translation: [separation/2, 0, 0], rotation: [0,0,0,1] }) }); }

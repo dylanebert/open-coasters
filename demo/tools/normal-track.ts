@@ -3,10 +3,10 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseGltf, type GltfJson } from '@dylanebert/shallot/gltf';
-import { frame } from '../../construction/geometry';
-import { contentValue, nativeSnapshot, resolvedNative, type NativeDocument } from '../../construction/native';
-import { normalTrack, stationGap } from '../../construction/normal-track';
-import { sampledSection } from '../../construction/section';
+import { frame } from '../../reference/geometry';
+import { contentValue, nativeSnapshot, resolvedNative, type NativeDocument } from '../../reference/gltf/native';
+import { normalTrack, stationGap } from '../../reference/gltf/normal-track';
+import { sampledSection } from '../../reference/gltf/section';
 import { railAppearance } from '../src/assembly';
 
 const defaults = new URL('../../examples/normal-track.json', import.meta.url);
@@ -15,13 +15,13 @@ const usage = `Usage: bun demo/tools/normal-track.ts [<params.json>]
 Default parameters: examples/normal-track.json
 
 Inputs (meters; XYZW rotations):
-  path        Sample distances, positions and rotations (construction/geometry.ts).
+  path        Sample distances, positions and rotations (reference/geometry.ts).
               On each rail, first and last frame origins must differ,
               and each chord must advance along local -Z at both frames
-              (construction/sweep.ts).
+              (reference/gltf/sweep.ts).
   profile     One directed, indexed LINES cycle in a .gltf file, with no node
               transform. Its XY points must form a strictly convex
-              counterclockwise section (construction/section.ts, sampledSection).
+              counterclockwise section (reference/gltf/section.ts, sampledSection).
   tie         Static part (.gltf)
   separation  Center-to-center rail distance
   spacing     Tie spacing
@@ -30,7 +30,7 @@ Inputs (meters; XYZW rotations):
   custom      Optional parts [{asset, pose}] with explicit world poses
 
 Local asset paths resolve relative to the parameter file. See
-construction/normal-track.ts for rail and tie parameters. Rail walls and caps
+reference/gltf/normal-track.ts for rail and tie parameters. Rail walls and caps
 use the demo's fixed native material.
 
 Output: JSON with placementCount, poses (rails, ties, then custom parts),

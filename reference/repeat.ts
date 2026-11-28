@@ -1,7 +1,6 @@
-import { instance, offsetFrames, path, repeatDistances, sampleFrames, type Frame, type Path, type Span } from './geometry';
-import type { Content, Construction } from './native';
+import { offsetFrames, path, repeatDistances, sampleFrames, type Frame, type Path, type Span } from './geometry';
 
-type RepeatOptions = {
+export type RepeatOptions = {
     path: Path;
     /** Positive spacing in metres; defaults to 1. */
     spacing?: number;
@@ -20,11 +19,4 @@ export function repeatFrames({ path: source, spacing = 1, startOffset = 0, allow
     const distances = repeatDistances(checked.distances[checked.distances.length - 1], spacing, startOffset, allowed, excluded);
     const frames = sampleFrames(checked, distances);
     return localFrame === undefined ? frames : offsetFrames(frames, localFrame);
-}
-
-/** Place content at regular path distances. Span filtering does not reset
- * phase, and the path endpoint is never a candidate. */
-export function repeat(content: Content, options: RepeatOptions): Construction {
-    const frames = repeatFrames(options);
-    return instance(content, frames);
 }
