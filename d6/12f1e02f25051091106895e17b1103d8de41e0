@@ -1,2 +1,2 @@
 stage: 4
-clean
+finding: part.ts:139 still sends readers to part-rules.md “for classification,” but the stage removed that classification inventory; the destination now tracks open glTF capability decisions and consumer boundaries. Retarget that comment to the open capability decisions; no inventory restoration or structural redo is needed.
