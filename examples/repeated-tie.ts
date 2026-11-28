@@ -1,12 +1,13 @@
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { contentValue, nativeSnapshot, resolvedNative } from '../reference/gltf/native';
 import { defaultSpacing, placeTies } from './repeated-tie-recipe';
 
 // Run from the repository root. An optional argument substitutes your exported part.
 const asset = new URL('../demo/public/assets/blitz-tie.gltf', import.meta.url);
-const input = process.argv[2] ? new URL(process.argv[2], `file://${process.cwd()}/`) : asset;
+const input = process.argv[2] ? pathToFileURL(resolve(process.argv[2])) : asset;
 const document = await Bun.file(input).json();
 const buffers = await Promise.all(document.buffers.map(async (buffer: { uri: string }) => {
     const url = new URL(buffer.uri, input);
