@@ -125,8 +125,12 @@ def read_section(stage, frame_path, curve_paths):
         if not counts or points is None or sum(counts) != len(points) or any(n < minimum for n in counts):
             raise ValueError(f'{path}: invalid curveVertexCounts for points and wrap')
 
-        # Gf uses row vectors: geometry-local -> world -> frame-local.
-        relative = world_matrix(cache, prim) * frame_inverse
+        curve_world = world_matrix(cache, prim)
+        # Compose below the frame to avoid rounding through the shared world transform.
+        relative, resets_stack = cache.ComputeRelativeTransform(prim, frame)
+        if resets_stack:
+            # The curve no longer inherits the frame. Gf uses row vectors.
+            relative = curve_world * frame_inverse
         offset = 0
         for index, count in enumerate(counts):
             xy = []
