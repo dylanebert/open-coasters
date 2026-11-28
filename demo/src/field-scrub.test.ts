@@ -7,6 +7,21 @@ test('fractional scrubs stay anchored and clamp to the current bounds', () => {
   expect(scrubValue(.01, -40, .05, 0, 12)).toBe(0);
 });
 
+test('scrubbing past the banked Gap maximum returns that exact maximum', () => {
+  const max = 12.566370614359172;
+  expect(scrubValue(12.55, 4, .05, 4.2, max)).toBe(max);
+});
+
+test('exact contact keeps the bound even when decimal rounding would move it inward', () => {
+  const max = 4.20000000004;
+  expect(scrubValue(4.15000000004, 4, .05, 0, max)).toBe(max);
+});
+
+test('an interior step that rounds below the minimum returns the exact minimum', () => {
+  const min = 4.20000000004;
+  expect(scrubValue(4.250000000045, -4, .05, min, 12)).toBe(min);
+});
+
 test('action reads updated callbacks, values, bounds and disabled state without a second history', () => {
   const input = { disabled: false, validity: { valid: true }, min: '0', max: '12', blur() {} };
   const label = Object.assign(new EventTarget(), {
