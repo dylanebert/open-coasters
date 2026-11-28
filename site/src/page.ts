@@ -8,12 +8,7 @@ const repo = 'https://github.com/dylanebert/open-coasters/blob/main/';
 const slug = (s: string) => s.toLowerCase().replace(/<[^>]*>/g,'').replace(/[^\w\s-]/g,'').replace(/\s/g,'-');
 const key = (s: string) => s.replace(/\.md$/, '');
 const inlineAnchor = /^<span id="(\w+)">$/;
-export type RenderOptions = { draft?: boolean };
-// Only these draft authority files are exposed, as raw text, never rendered views.
-export const draftOwners = [
-  'construction/geometry.ts', 'construction/repeat.ts', 'construction/sweep.ts', 'construction/section.ts',
-] as const;
-export function render(root: string, options: RenderOptions = {}) {
+export function render(root: string) {
   const read = (p: string) => readFileSync(boundedPath(root,p),'utf8');
   const spec = read('spec.md');
   const parser = new Marked();
@@ -63,7 +58,6 @@ export function render(root: string, options: RenderOptions = {}) {
       return '#'+(hash ? ids.get(file)!.get(hash) : documentIds.get(file));
     }
     if(/\.(png|jpg|svg)$/.test(file)) {assets.add(file); return base+file;}
-    if(options.draft && draftOwners.some(owner => owner === file)) return base+'draft/'+file+'.txt'+(hash?'#'+hash:'');
     return repo+file+(hash?'#'+hash:'');
   }
   let llms=''; let body='';

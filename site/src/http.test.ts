@@ -1,7 +1,9 @@
 import { test, expect } from 'bun:test';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync, symlinkSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
+import { buildPage, root } from '../scripts/build';
+import { render } from './page';
 import { staticHandler } from '../scripts/serve';
 import { boundedPath } from './paths';
 
@@ -22,4 +24,30 @@ test('bounded static HTTP rejects encoded traversal, malformed escapes and symli
     expect(()=>boundedPath(root,'escape.txt')).toThrow();
     expect(()=>boundedPath(root,'../new-output/file')).toThrow();
   } finally {await server.stop(true);rmSync(dir,{recursive:true,force:true});}
+});
+
+test('the static build serves the recipe still without exposing draft sources', async () => {
+  const dir = mkdtempSync(resolve(tmpdir(), 'coasters-static-'));
+  const destination = resolve(dir, 'open-coasters');
+  const server = Bun.serve({ hostname: '127.0.0.1', port: 0, fetch: staticHandler(dir) });
+  try {
+    mkdirSync(resolve(destination, 'draft/construction'), { recursive: true });
+    writeFileSync(resolve(destination, 'draft/construction/sweep.ts.txt'), 'obsolete');
+    buildPage(destination);
+    const get = (path: string) => fetch(new URL(`open-coasters/${path}`, server.url));
+    const { html, llms } = render(root);
+    expect(await (await get('')).text()).toBe(html);
+    expect(await (await get('llms.txt')).text()).toBe(llms);
+    const figure = 'assets/figures/one-tie-light.png';
+    const still = await get(figure);
+    expect(still.headers.get('content-type')).toBe('image/png');
+    expect(new Uint8Array(await still.arrayBuffer())).toEqual(new Uint8Array(readFileSync(resolve(root, figure))));
+    for (const path of ['draft/construction/sweep.ts.txt', 'draft/construction/geometry.ts.txt',
+      'draft/construction/repeat.ts.txt', 'draft/construction/section.ts.txt', 'draft/construction/normal-track.ts.txt',
+      'draft/examples/one-tie.ts.txt', 'draft/examples/repeated-tie.ts.txt', 'draft/examples/repeated-tie-recipe.ts.txt',
+      'draft/part.test.ts.txt', 'draft/part-rules.md.txt', 'draft/AGENTS.md.txt', 'visualizer/one-tie.json']) {
+      expect((await get(path)).status, path).toBe(404);
+    }
+    for (const path of ['draft/%2f..%2f..%2f..%2fAGENTS.md', 'draft/%zz']) expect((await get(path)).status).toBe(400);
+  } finally { await server.stop(true); rmSync(dir, { recursive: true, force: true }); }
 });

@@ -2,12 +2,41 @@ import { expect, test } from 'bun:test';
 import { lstatSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { nativeSnapshot } from '../construction/native';
-import { placeTies } from './repeated-tie-recipe';
+import { nativeSnapshot, resolvedNative } from '../construction/native';
+import { rotate } from '../construction/geometry';
+import { defaultSpacing, placeTies } from './repeated-tie-recipe';
 
 // Literal analytic expectations, independent of the policy's sampling helpers.
 const expected = [[0, 0, .6], [0, 0, 0], [0, 0, -.6], [0, 0, -1.2]];
 const round = (translation: number[]) => translation.map(x => Number(x.toFixed(12)));
+
+test('the straight recipe places and aligns the archived ties at the selected spacing', async () => {
+    const asset = new URL('../demo/public/assets/blitz-tie.gltf', import.meta.url);
+    const source = await Bun.file(asset).json();
+    const buffers = await Promise.all(source.buffers.map(({ uri }: { uri: string }) => Bun.file(new URL(uri, asset)).arrayBuffer()));
+    const tie = { snapshot: nativeSnapshot(source, buffers) };
+
+    for (const [value, stations] of [
+        [.4, [.6, .2, -.2, -.6, -1]],
+        [defaultSpacing, [.6, 0, -.6, -1.2]],
+        [.6001, [.6, -.0001, -.6002, -1.2003]],
+        [.8, [.6, -.2, -1]],
+    ] as const) {
+        const result = placeTies(tie, value);
+        expect(result.placements.every(placement => placement.content.snapshot === tie.snapshot)).toBe(true);
+        const doc = resolvedNative(result);
+        const draws = doc.scenes[doc.scene].nodes.map((index: number) => doc.nodes[index]);
+        expect(draws.map(({ translation }: { translation: number[] }) => round(translation)))
+            .toEqual(stations.map(z => [0, 0, z]));
+        for (let i = 1; i < draws.length; i++) {
+            const previous = draws[i - 1];
+            const travel = draws[i].translation.map((x: number, j: number) => (x - previous.translation[j]) / value);
+            const localForward = rotate(previous.rotation, [0, 0, -1]);
+            travel.forEach((x: number, j: number) => expect(x).toBeCloseTo(localForward[j]!, 12));
+        }
+    }
+});
+
 test('documented invocations own output and preserve unrelated symlink targets', async () => {
     const root = new URL('../', import.meta.url).pathname;
     const temp = mkdtempSync(join(tmpdir(), 'coasters-example-test-'));

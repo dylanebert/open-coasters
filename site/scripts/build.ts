@@ -1,22 +1,16 @@
-import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
-import { render, draftOwners, type RenderOptions } from '../src/page';
+import { render } from '../src/page';
 import { boundedPath } from '../src/paths';
-import { bankedLength } from '../../visualizer/model';
 export const root=resolve(import.meta.dir,'../..');
 export const out=resolve(root,'site/out/open-coasters');
-export function buildPage(destination=out, options: RenderOptions = {}) {
-  const page=render(root, options);
+export function buildPage(destination=out) {
+  const page=render(root);
   mkdirSync(destination,{recursive:true});
   writeFileSync(boundedPath(destination,'index.html'),page.html);
   writeFileSync(boundedPath(destination,'llms.txt'),page.llms);
   rmSync(boundedPath(destination,'sources'),{recursive:true,force:true});
   rmSync(boundedPath(destination,'draft'),{recursive:true,force:true});
-  if(options.draft) for(const owner of draftOwners) {
-    const target=boundedPath(destination,'draft/'+owner+'.txt');
-    mkdirSync(dirname(target),{recursive:true});
-    cpSync(boundedPath(root,owner),target);
-  }
   const fonts = [...page.html.matchAll(/url\('\/open-coasters\/(fonts\/[^']+)'\)/g)].map(m=>m[1]!);
   const notices = new Set(fonts.map(font=>dirname(font)+'/OFL.txt'));
   for(const asset of [...page.assets,...fonts,...notices]) {
@@ -26,31 +20,12 @@ export function buildPage(destination=out, options: RenderOptions = {}) {
   }
 }
 if(import.meta.main) {
-  const guide = process.argv[2] === '--private-guide';
-  const repeated = process.argv[2] === '--private-repeated-ties';
-  const preview = guide || repeated || process.argv[2] === '--private-one-tie';
-  const parent = process.argv[preview ? 3 : 2];
-  if (preview && (!parent || process.argv.length !== 4)) throw Error('Pass a fresh preview parent directory');
+  const parent = process.argv[2];
+  if (parent?.startsWith('--') || process.argv.length > 3) throw Error('Expected an optional output directory');
   const destination = parent ? resolve(parent, 'open-coasters') : out;
   if (parent) mkdirSync(destination);
   else rmSync(resolve(root,'site/out'),{recursive:true,force:true});
-  buildPage(destination, { draft: guide || repeated });
-  const index = resolve(destination, 'index.html');
-  if (guide) {
-    const { recipeControls } = await import('../src/recipe-controls');
-    writeFileSync(index, recipeControls(readFileSync(index, 'utf8')));
-    cpSync(resolve(root, 'site/src/recipe-preview.js'), resolve(destination, 'recipe-preview.js'));
-  }
-  if (preview) {
-    const result = Bun.spawnSync(['bun', 'run', 'build'], {
-      cwd: resolve(root, 'visualizer'), env: { ...process.env, VISUALIZER_OUT: resolve(destination, 'visualizer') },
-      stdout: 'inherit', stderr: 'inherit',
-    });
-    if (result.exitCode !== 0) throw Error('Visualizer build failed');
-    cpSync(resolve(root, 'site/src/one-tie-preview.js'), resolve(destination, 'one-tie-preview.js'));
-    const html = readFileSync(index, 'utf8');
-    writeFileSync(index, html.replace('</body>', `<script type="module" src="./one-tie-preview.js" data-track-end="${bankedLength}"></script></body>`));
-  }
+  buildPage(destination);
   const result=Bun.spawnSync(['bun','run','build','--base=./','--outDir',resolve(destination,'demo')],{cwd:resolve(root,'demo'),stdout:'inherit',stderr:'inherit'});
   if(result.exitCode) throw Error('Demo build failed');
   cpSync(resolve(root,'LICENSE'),boundedPath(destination,'LICENSE'));

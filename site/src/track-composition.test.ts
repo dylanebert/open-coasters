@@ -1,7 +1,4 @@
 import { expect, test } from 'bun:test';
-import { resolve } from 'node:path';
-import { render } from './page';
-import { recipeControls } from './recipe-controls';
 import { join, offsetFrames, rotate, sampleFrames } from '../../construction/geometry';
 import { resolvedNative, snapshotBytes, type Construction } from '../../construction/native';
 import { repeat } from '../../construction/repeat';
@@ -10,26 +7,6 @@ import { tieAt } from '../../visualizer/model';
 import { project, view } from '../../visualizer/view';
 import { defaultSpacing, defaultTrackEnd, firstRail, joinedTrack, loadTrackInputs, repeatedTies } from './track-recipes';
 import { defaultGapEnd, gapStart, guideTies, tieGap } from './guide-recipe';
-
-test('private controls bind the authored literals to the live recipe inputs', () => {
-  const { html, llms } = render(resolve(import.meta.dir, '../..'), { draft: true });
-  const enhanced = recipeControls(html);
-  expect(html).not.toContain('recipe-preview.js');
-  expect(llms).not.toContain('recipe-preview.js');
-  expect([...enhanced.matchAll(/data-recipe="([^"]+)"/g)].map(m => m[1])).toEqual(['curved-ties', 'swept-rail', 'joined-track', 'tie-gap']);
-  expect([...enhanced.matchAll(/type="range" min="([^"]+)" max="([^"]+)" step="([^"]+)" value="([^"]+)" aria-label="[^"]+" data-input="([^"]+)" hidden/g)].map(m => m.slice(1))).toEqual([
-    ['0.4', '0.8', '0.1', '0.6', 'spacing'], ['0.10', '5.00', '0.10', '5.00', 'trackEnd'],
-    ['0.4', '0.8', '0.1', '0.6', 'spacing'], ['0.10', '5.00', '0.10', '5.00', 'trackEnd'],
-    ['1.2', '3.6', '0.1', '2.2', 'gapEnd'],
-  ]);
-  for (const [literal, changed, panel] of [
-    ['const spacing = 0.6;', 'const spacing = 0.7;', 'repeated-ties'],
-    ['const trackEnd = 5.00;', 'const trackEnd = 5;', 'swept-rail'],
-    ['const spacing = 0.6;\nconst trackEnd = 5.00;', 'const spacing = 0.6;\nconst trackEnd = 4.90;', 'joined-track'],
-    ['const gapEnd = 2.2;', 'const gapEnd = 2.3;', 'tie-gap'],
-  ]) expect(() => recipeControls(html.replace(literal!, changed!))).toThrow(`Unexpected ${panel} default`);
-
-});
 
 function nativeRoots(track: Construction) {
   const doc = resolvedNative(track);
