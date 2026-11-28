@@ -46,7 +46,7 @@ test('documented invocations own output and preserve unrelated symlink targets',
         const shared = join(temp, 'repeated-ties.gltf');
         writeFileSync(sentinel, 'unrelated content');
         symlinkSync(sentinel, shared);
-        const input = join(temp, 'part.gltf');
+        const input = join(temp, 'Tie #2.gltf');
         // Test-owned metres, geometry and native material; not a packaged asset.
         const fixture = {
             asset: { version: '2.0' }, scene: 0, scenes: [{ nodes: [0] }],
