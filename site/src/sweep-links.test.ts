@@ -28,7 +28,7 @@ test('the joined recipe and single gap plate follow the individual operations an
     [llms, '\n# recipe contract\n', `[\`join\`](${base}#placement-reference--join)`, '\n# recipe API\n'],
   ]) {
     let offset = -1;
-    for (const marker of ['const ties = repeat(', 'curved-ties-light.png', 'const rail = sweep(',
+    for (const marker of ['const spacing = 0.6;\nconst ties = repeat(', 'curved-ties-light.png', 'const rail = sweep(',
       'swept-rail-light.png', link, 'const track = join([leftRail, rightRail, ties]);',
       'joined-track-light.png', 'const gapEnd = 2.2;', 'excluded: [{ start: 1.1, end: gapEnd }]',
       'tie-gap-light.png', reference]) {
