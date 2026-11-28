@@ -4,8 +4,8 @@ import { root } from '../scripts/build';
 import { base, render } from './page';
 
 test('sweep links the API row and both stills through the static guide', () => {
-  const guide = readFileSync(`${root}/construction-contract.md`, 'utf8').split('## sweep a rail')[1]!;
-  expect(guide).toContain('[`sweep`](placement-reference.md#sweep)');
+  const guide = readFileSync(`${root}/spec.md`, 'utf8').split('### sweep a rail')[1]!.split('\n### ')[0]!;
+  expect(guide).toContain('[`sweep`](#placement-reference--sweep)');
   expect(guide).not.toContain('examples/');
   const page = render(root);
   expect(page.html).toContain('<a href="#placement-reference--sweep"><code>sweep</code></a>');
@@ -25,7 +25,7 @@ test('the joined recipe and single gap plate follow the individual operations an
   expect(html).toContain('id="placement-reference--join"');
   for (const [output, recipeStart, link, reference] of [
     [html, '<h2 id="construction-contract">', '<a href="#placement-reference--join"><code>join</code></a>', '<h2 id="placement-reference">'],
-    [llms, '\n# recipe contract\n', `[\`join\`](${base}#placement-reference--join)`, '\n# recipe API\n'],
+    [llms, '\n## recipe contract\n', `[\`join\`](${base}#placement-reference--join)`, '\n## recipe API\n'],
   ]) {
     let offset = -1;
     for (const marker of ['const spacing = 0.6;\nconst ties = repeat(', 'curved-ties-light.png', 'const rail = sweep(',
@@ -45,7 +45,7 @@ test('the joined recipe and single gap plate follow the individual operations an
         expect(section.split(url).length - 1, url).toBe(1);
       }
     }
-    const gapStart = output === html ? 'id="construction-contract--leave-a-gap-between-ties"' : '\n## leave a gap between ties\n';
+    const gapStart = output === html ? 'id="construction-contract--leave-a-gap-between-ties"' : '\n### leave a gap between ties\n';
     const start = output.indexOf(gapStart);
     expect(start).toBeGreaterThan(-1);
     const gap = output.slice(start, offset);

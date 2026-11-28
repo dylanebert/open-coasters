@@ -1,6 +1,6 @@
 # USD asset binding
 
-USD is a delivery format for [parts](instance-contract.md) and [profile section geometry](profile-contract.md). This binding covers static assets in standalone stages.
+USD is a delivery format for [parts](spec.md#instance-contract) and [profile section geometry](spec.md#profile-contract). This binding covers static assets in standalone stages.
 
 ## Parts
 

@@ -1,6 +1,6 @@
 # Modern start/end ties — static parts
 
-These are static instances under `instance-contract.md`. Their names establish
+These are static instances under the [part section of the guide](../../spec.md#instance-contract). Their names establish
 no attachment, welding, track-forward or end-placement meaning.
 
 ## Source and permission
@@ -34,7 +34,7 @@ in editable Blender text blocks and glTF copyright.
 Source numeric XYZ is retained as meters, with origin (0,0,0), no recentering or
 inferred Unity transform. OBJ has no unit metadata; this is the contribution's
 explicit metric interpretation, not evidence of upstream physical calibration.
-The right-handed +Y-up/+Z-front local frame follows `instance-contract.md`;
+The right-handed +Y-up/+Z-front local frame follows the [part section of the guide](../../spec.md#instance-contract);
 source (x,y,z) becomes Blender (x,-z,y), reversed by glTF Y-up export.
 
 | Source landmark bounds (m) | X | Y | Z |

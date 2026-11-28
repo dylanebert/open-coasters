@@ -2,7 +2,7 @@
 
 `README.md` is reserved for the person's front page. Keep agent instructions here or in scoped `AGENTS.md` files, not parallel user guides.
 
-[spec.md](spec.md) is the guide entry; its Contents list owns the reading order. `part.ts` owns the native part contract; `profile.ts` owns the provisional matching-end profile contract and recovery. Source evidence, reproduction and notices live with each asset under `assets/`.
+[spec.md](spec.md) is the source for the published guide; its section order is the reading order. `part.ts` owns the native part contract; `profile.ts` owns the provisional matching-end profile contract and recovery. Source evidence, reproduction and notices live with each asset under `assets/`.
 
 ## Development and checks
 

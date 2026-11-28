@@ -12,7 +12,7 @@ asset whitelist.
 
 ## Outside the part contract
 
-[Shared asset conventions](asset-conventions.md) rule out recentering and
+[Shared asset conventions](spec.md#asset-conventions) rule out recentering and
 normalization. A checked part is not a substitute for full Khronos glTF validation.
 
 [Native URL loading](construction/native.ts) resolves explicit external or data-URI

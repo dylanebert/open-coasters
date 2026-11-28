@@ -77,10 +77,11 @@ function checkEnds(track: Construction, sides: number[], end: number) {
 }
 
 test('the displayed defaults agree with captured recipes, native rail ends and banked tie poses', async () => {
-  const guide = await Bun.file(new URL('../../construction-contract.md', import.meta.url)).text();
+  const guide = await Bun.file(new URL('../../spec.md', import.meta.url)).text();
   const inputs = await loadTrackInputs();
   const bindings = { ...inputs, repeat, sweep, sampleFrames, offsetFrames, join };
-  const snippets = [...guide.matchAll(/```ts\n([\s\S]*?)```/g)].slice(1).map(m => m[1]!);
+  const recipes = guide.split('\n## recipe contract ')[1]!.split('\n## recipe API ')[0]!;
+  const snippets = [...recipes.matchAll(/```ts\n([\s\S]*?)```/g)].slice(1).map(m => m[1]!);
   const [repeatCode, sweepCode, joinedCode, gapCode] = snippets;
   expect(snippets).toHaveLength(4);
   expect(repeatCode).toStartWith(`const spacing = ${defaultSpacing.toFixed(1)};\n`);

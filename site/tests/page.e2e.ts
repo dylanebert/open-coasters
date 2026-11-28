@@ -12,7 +12,7 @@ const recipeLandmarks = {
 } as const;
 test('built spec: desktop/phone, themes, persistence, no JS, LLM and demo',async({browser,page,request},testInfo)=>{
   for(const path of ['/open-coasters/%2f..%2f..%2f..%2fAGENTS.md','/open-coasters/%zz'])expect((await request.get(path)).status()).toBe(400);
-  for(const source of ['spec.md','instance-contract.md','asset-contract.md'])expect((await request.get('/open-coasters/sources/'+source)).status()).toBe(404);
+  expect((await request.get('/open-coasters/sources/spec.md')).status()).toBe(404);
   expect((await request.get('/open-coasters/draft/construction/sweep.ts.txt')).status()).toBe(404);
   for (const [path, notice] of [
     ['LICENSE','MIT License'],
