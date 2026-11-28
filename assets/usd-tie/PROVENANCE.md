@@ -5,6 +5,7 @@ Original synthetic geometry and material, MIT under the repository [license](../
 [tie.usda](tie.usda) directly. The checked-in file is the native export, unedited.
 It is Z-up with `metersPerUnit = 0.01`: the exporter represents the unit conversion
 in the root transform, without rewriting the mesh-local point coordinates.
+The [USD part binding](../../usd-binding.md#parts) defines the delivery rules.
 
 ## Independent expectations
 
@@ -13,9 +14,10 @@ base is 0.03 m above its origin and its long edge is 1.20 m. The authored root
 origin is `(0.30, -0.20, 0.05)` m in Blender's Z-up frame. The root's +90° Z
 rotation sends the child offset `(0.06, 0.09, 0.04)` m to `(-0.09, 0.06, 0.04)` m.
 The child rotates back by −90° Z, so its first point lands at
-`(0.23, -0.22, 0.12)` m in the source world frame. For the OpenUSD placement,
-rotate Z-up to Y-up as `(x, z, -y)`, then rotate +90° about Y and translate by
-`(2, 1, -3)` m. The first point must land at `(2.22, 1.12, -3.23)` m and the
+`(0.23, -0.22, 0.12)` m in the source world frame. The OpenUSD tie check uses a
+Y-up destination: it applies the right-handed rotation `(x, z, -y)` to Z-up
+coordinates and leaves Y-up coordinates unchanged. It then rotates +90° about Y
+and translates by `(2, 1, -3)` m. The first point must land at `(2.22, 1.12, -3.23)` m and the
 root origin at `(2.20, 1.05, -3.30)` m.
 
 [check-openusd.py](check-openusd.py) evaluates the native transforms at default
@@ -38,6 +40,8 @@ Linux 7.2.15-1-omarchy, Python 3.14.8 with OpenUSD 26.08 (`usd 26.08-1`),
 Blender 5.2.2 LTS (`d13f752e3b9c`, linked with the same system OpenUSD).
 Run from the repository root. The preload is a host-specific workaround for the
 system OpenUSD Python binding's static TLS failure, not a project dependency.
+On hosts without that failure, run `python assets/usd-tie/check-openusd.py -v`
+without the preload.
 
 ```bash
 TIMEFORMAT='wall %3R s'
@@ -52,12 +56,13 @@ time LD_PRELOAD=/usr/lib/libjemalloc.so.2 python assets/usd-tie/check-openusd.py
 )
 ```
 
-OpenUSD: 8 tests passed, 0.197 s wall. The isolated color-space control failed
+In the original run, 8 OpenUSD tests passed in 0.197 s wall. The isolated color-space control failed
 with `AssertionError not raised` before the effective input assertion was added,
 then passed (0.191 s wall each). The original native Blender export/import and
 byte comparison took 0.593 s wall (Blender reported export 22.98 ms and import
 1.16 ms). The Blender source, fixture bytes and import assertions are unchanged;
-that run was not repeated.
+that run was not repeated. For the binding draft, all 8 OpenUSD tests passed
+again with Python 3.14.8 and OpenUSD 26.08 using the preload above.
 [check-blender.py](check-blender.py) clears the authoring scene before importing.
 It checks the parent–child relation, both metric frames, vertex positions, quad
 winding and the face assignment to the imported material with matching connected
