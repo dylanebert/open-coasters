@@ -11,6 +11,7 @@ OFFSET = FRAME + '/Offset'
 LOOPS = OFFSET + '/Loops'
 STRIP = FRAME + '/Strip'
 UNSELECTED = FRAME + '/Unselected'
+ORIGINS = ((0, 0, 0), (6378137, 0, 0))
 
 
 class Section(unittest.TestCase):
@@ -116,6 +117,47 @@ class Section(unittest.TestCase):
                 (.6875, 1.75), (.6875, 23 / 12), (.875, 23 / 12)), strict=True):
             for a, b in zip(actual, expected, strict=True):
                 self.assertAlmostEqual(a, b, delta=1e-12)
+
+    def assert_xy(self, paths, expected):
+        actual = [curve['xyMeters'] for curve in self.read(paths=paths)['curves']]
+        self.assertEqual([len(points) for points in actual], [len(points) for points in expected])
+        for curve, target in zip(actual, expected):
+            for point, wanted in zip(curve, target):
+                for a, b in zip(point, wanted, strict=True):
+                    self.assertAlmostEqual(a, b, delta=1e-12)
+
+    def test_inherited_xy_at_large_origin(self):
+        UsdGeom.SetStageMetersPerUnit(self.stage, 1)
+        source = UsdGeom.Xform.Get(self.stage, '/Source')
+        source.ClearXformOpOrder()
+        move = source.AddTranslateOp()
+        source.AddRotateXYZOp().Set((30, 45, 60))
+        source.AddScaleOp().Set((.001, .001, .001))
+        # Only Offset acts in frame-local coordinates: (x,y) -> (2x+2,3y-1).
+        expected = [[(4, -1), (2, -1), (2, 2)], [(4, -1), (6, 2), (4, 2)]]
+        for origin in ORIGINS:
+            with self.subTest(origin=origin):
+                move.Set(origin)
+                self.assert_xy((LOOPS,), expected)
+
+    def test_independent_reset_xy_at_large_origin(self):
+        UsdGeom.SetStageMetersPerUnit(self.stage, 1)
+        moves = []
+        for path, scale in ((FRAME, .0005), (STRIP, .001)):
+            prim = UsdGeom.Xformable(self.stage.GetPrimAtPath(path))
+            prim.ClearXformOpOrder()
+            moves.append(prim.AddTranslateOp())
+            prim.AddRotateXYZOp().Set((45, 30, 60))
+            prim.AddScaleOp().Set((scale,) * 3)
+            prim.SetResetXformStack(True)
+        # The independent transforms share an origin and rotation; only the
+        # strip's 2x scale relative to the frame changes its authored points.
+        expected = [[(2, 0), (-2, 4), (0, 2)]]
+        for origin in ORIGINS:
+            with self.subTest(origin=origin):
+                for move in moves:
+                    move.Set(origin)
+                self.assert_xy((STRIP,), expected)
 
     def test_dangling_transform_op(self):
         for path, token in ((FRAME, 'xformOp:translate:missing'),
