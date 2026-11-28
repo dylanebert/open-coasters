@@ -98,8 +98,9 @@ def read_section(stage, frame_path, curve_paths):
     determinant = frame_world.GetDeterminant3()
     if not isfinite(determinant) or determinant == 0:
         raise ValueError(f'{frame_path}: singular or noninvertible frame')
-    frame_inverse = frame_world.GetInverse()
-    origin = frame_world.ExtractTranslation() * units
+    frame_translation = frame_world.ExtractTranslation()
+    frame_linear_inverse = Gf.Matrix4d(frame_world).SetTranslateOnly(Gf.Vec3d(0)).GetInverse()
+    origin = frame_translation * units
     if not all(isfinite(v) for v in origin):
         raise ValueError(f'{frame_path}: nonfinite metric placement')
     placement = [list(row) for row in frame_world]
@@ -129,8 +130,13 @@ def read_section(stage, frame_path, curve_paths):
         # Compose below the frame to avoid rounding through the shared world transform.
         relative, resets_stack = cache.ComputeRelativeTransform(prim, frame)
         if resets_stack:
-            # The curve no longer inherits the frame. Gf uses row vectors.
-            relative = curve_world * frame_inverse
+            # Subtract independent world origins before applying the inverse linear transform.
+            delta = curve_world.ExtractTranslation() - frame_translation
+            if all(isfinite(v) for v in delta):
+                relative = curve_world.SetTranslateOnly(delta) * frame_linear_inverse
+            else:
+                # Scaling can make an overflowing world delta finite in the frame.
+                relative = curve_world * frame_world.GetInverse()
         offset = 0
         for index, count in enumerate(counts):
             xy = []
