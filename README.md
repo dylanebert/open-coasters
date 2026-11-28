@@ -1,10 +1,10 @@
 # open coasters
 
-Open Coasters is a specification for sharing reusable roller coaster assets across tools. Share a tie or rail cross-section on its own, or use it in a recipe to place ties and sweep rails along a path. Other tools can read the exported geometry without running the recipe.
+Open Coasters is a specification for sharing and reusing roller coaster assets across tools.
 
 This repository contains sample assets and a TypeScript reference implementation.
 
-[Read the spec](https://dylanebert.com/open-coasters/) for the asset rules and worked recipes.
+The [spec](https://dylanebert.com/open-coasters/) explains how assets are defined and used.
 
 ## demo
 
