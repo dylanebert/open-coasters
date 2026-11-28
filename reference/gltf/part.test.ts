@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { nativeSnapshot, type NativeDocument } from './reference/gltf/part';
+import { nativeSnapshot, type NativeDocument } from './part';
 
 // Hand-authored metre coordinates: a 2 x 3 right triangle, away from origin.
 function fixture() {
@@ -60,14 +60,14 @@ test('native TRS and matrix are retained without a renderer decomposition gate',
 });
 
 test('adapters depend inward; the part core has no imports', async () => {
-    const core = await Bun.file(new URL('./reference/gltf/part.ts', import.meta.url)).text();
+    const core = await Bun.file(new URL('./part.ts', import.meta.url)).text();
     expect(core).not.toMatch(/^import\s/m);
-    const adapter = await Bun.file(new URL('./reference/gltf/native.ts', import.meta.url)).text();
+    const adapter = await Bun.file(new URL('./native.ts', import.meta.url)).text();
     expect(adapter).toContain("from './part'");
-    const demo = await Bun.file(new URL('./demo/src/instance.ts', import.meta.url)).text();
+    const demo = await Bun.file(new URL('../../demo/src/instance.ts', import.meta.url)).text();
     expect(demo).toContain('await readNative(url)');
     expect(demo).not.toContain('requireStaticInstance(snapshot');
-    const example = await Bun.file(new URL('./examples/repeated-tie.ts', import.meta.url)).text();
+    const example = await Bun.file(new URL('../../examples/repeated-tie.ts', import.meta.url)).text();
     expect(example).toContain('nativeSnapshot(document, buffers)');
 });
 

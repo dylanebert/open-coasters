@@ -45,7 +45,8 @@ test('the static build serves the recipe still without exposing draft sources', 
     for (const path of ['draft/construction/sweep.ts.txt', 'draft/construction/geometry.ts.txt',
       'draft/construction/repeat.ts.txt', 'draft/construction/section.ts.txt', 'draft/construction/normal-track.ts.txt',
       'draft/examples/one-tie.ts.txt', 'draft/examples/repeated-tie.ts.txt', 'draft/examples/repeated-tie-recipe.ts.txt',
-      'draft/part.test.ts.txt', 'draft/part-rules.md.txt', 'draft/AGENTS.md.txt', 'visualizer/one-tie.json']) {
+      'draft/reference/gltf/part.test.ts.txt', 'draft/reference/profile.test.ts.txt', 'draft/reference/gltf/profile.test.ts.txt',
+      'draft/part-rules.md.txt', 'draft/AGENTS.md.txt', 'visualizer/one-tie.json']) {
       expect((await get(path)).status, path).toBe(404);
     }
     for (const path of ['draft/%2f..%2f..%2f..%2fAGENTS.md', 'draft/%zz']) expect((await get(path)).status).toBe(400);

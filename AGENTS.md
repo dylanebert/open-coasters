@@ -6,9 +6,9 @@
 
 ## Development and checks
 
-The root checks cover the inward asset contracts, recipe examples and one-tie capture poses without a renderer. From `demo/`, `bun test ./tools/normal-track.test.ts` checks native export and inspection at the command boundary.
+From the repository root, `bun test ./reference` runs the part, profile recovery and glTF preflight tests without a renderer. From `demo/`, `bun test ./tools/normal-track.test.ts` checks native export and inspection at the command boundary.
 
-After installing `demo/` dependencies, `bun check -p demo/tsconfig.json ./reference/profile.ts ./reference/gltf/profile.ts ./profile.test.ts` checks profile recovery, glTF preflight and their assertions with the existing Bun typings.
+After installing `demo/` dependencies, typecheck the reference tests and the modules they import from the repository root: `bun check -p demo/tsconfig.json ./reference/gltf/part.test.ts ./reference/profile.test.ts ./reference/gltf/profile.test.ts`.
 
 From `demo/`, with Bun 1.4.4 or newer:
 
@@ -39,4 +39,4 @@ Install `demo/` dependencies before `bun run build`. `bun run preview` serves th
 
 For the one-tie still, build and serve `visualizer/` separately. From `visualizer/`, run `VISUALIZER_URL=<served app URL> bun run capture` on the GPU host.
 
-Pre-land check: `bun test ./part.test.ts ./profile.test.ts ./examples/one-tie.test.ts ./examples/repeated-tie.test.ts ./visualizer/model.test.ts && cd demo && bun install --frozen-lockfile && bun check -p tsconfig.json ../reference/profile.ts ../reference/gltf/profile.ts ../profile.test.ts && bun check && bun run typecheck && bun run test && bun test ./tools/normal-track.test.ts && cd ../site && bun install --frozen-lockfile && bun run test`.
+Pre-land check: `bun test ./reference ./examples/one-tie.test.ts ./examples/repeated-tie.test.ts ./visualizer/model.test.ts && cd demo && bun install --frozen-lockfile && bun check -p tsconfig.json ../reference/gltf/part.test.ts ../reference/profile.test.ts ../reference/gltf/profile.test.ts && bun check && bun run typecheck && bun run test && bun test ./tools/normal-track.test.ts && cd ../site && bun install --frozen-lockfile && bun run test`.
