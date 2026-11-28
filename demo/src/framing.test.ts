@@ -15,8 +15,9 @@ test("geometry center follows each preset's parameterized bounds", () => {
   for (const configuration of ["straight", "curve", "loop"] as const) {
     const mesh = generate({ ...defaults, configuration, separation: 1.7, depth: 0.7 });
     const center = geometryCenter(mesh.vertices);
+    const positions = new Float32Array(mesh.vertices.length / 8);
     for (let axis = 0; axis < 3; axis++) {
-      const positions = Array.from(mesh.vertices).filter((_, i) => i % 8 === axis);
+      for (let i = 0; i < positions.length; i++) positions[i] = mesh.vertices[8 * i + axis];
       expect(center[axis]).toBe((Math.min(...positions) + Math.max(...positions)) / 2);
     }
   }

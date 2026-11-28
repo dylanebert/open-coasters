@@ -64,21 +64,24 @@ test('unchanged section receives longitudinal corner colors; flat, transverse an
   const plain=pack(), colored=pack(s=>forceColor(normalForce(s)));
   expect(colored.vertices).toEqual(plain.vertices);
   expect(colored.indices).toEqual(plain.indices);
-  const stations:number[]=[];
+  const loopLength=108.5071019065;
+  const ringColors=Array.from({length:97},(_,i)=>expectedColor(loopLength*i/96));
+  const rings:number[]=[];
   for(let rail=0;rail<2;rail++) {
     for(let i=0;i<96;i++) for(let j=0;j<section.length;j++)
-      for(const k of [i,i+1,i,i,i+1,i+1]) stations.push(108.5071019065*k/96);
+      rings.push(i,i+1,i,i,i+1,i+1);
     // Shared native sweep alternates start/end triangles for each fan edge.
-    for(let fan=0;fan<section.length-2;fan++) for(const end of [0,96]) for(let j=0;j<3;j++) stations.push(108.5071019065*end/96);
+    for(let fan=0;fan<section.length-2;fan++) rings.push(0,0,0,96,96,96);
   }
-  const audit=(color:Float32Array)=>stations.every((s,i)=>expectedColor(s).every((v,k)=>Math.abs(v-color[i*4+k])<.002));
-  expect(stations.length).toBe(colored.vertices.length/8);
+  const audit=(color:Float32Array)=>rings.every((r,i)=>ringColors[r].every((v,k)=>Math.abs(v-color[i*4+k])<.002));
+  expect(rings.length).toBe(colored.vertices.length/8);
   expect(audit(colored.color!)).toBe(true);
-  const flat=pack(()=>[1,1,1,1]);
-  expect(audit(flat.color!)).toBe(false);
-  const shifted=pack(s=>forceColor(normalForce((s+5)%108.5071019065)));
+  const flat=new Float32Array(colored.color!.length).fill(1);
+  expect(audit(flat)).toBe(false);
+  const shifted=pack(s=>forceColor(normalForce((s+5)%loopLength)));
   expect(audit(shifted.color!)).toBe(false);
+  const transverseColors=Array.from({length:24},(_,i)=>expectedColor(i/24*loopLength));
   const transverse=new Float32Array(colored.color!.length);
-  for(let i=0;i<stations.length;i++) transverse.set(expectedColor((i%24)/24*108.5071019065),i*4);
+  for(let i=0;i<rings.length;i++) transverse.set(transverseColors[i%24],i*4);
   expect(audit(transverse)).toBe(false);
 });
