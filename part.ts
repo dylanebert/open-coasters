@@ -136,7 +136,7 @@ export function requireStaticInstance(json: NativeDocument): void {
  * Throws on invalid inputs or unsupported provisional capabilities, even in
  * unselected scenes: static triangles only, opaque untextured core materials,
  * no animation, skin, morph, camera, extension or sparse accessor. This subset
- * does not establish full glTF validity. See part-rules.md for classification;
+ * does not establish full glTF validity. See part-rules.md for open capability decisions;
  * these feature refusals are not universal portable asset requirements.
  */
 export function nativeSnapshot(source: NativeDocument, resources: readonly (ArrayBuffer | Uint8Array)[]): ImmutableNativeSnapshot {
