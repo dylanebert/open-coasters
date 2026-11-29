@@ -106,7 +106,7 @@ test('far custom bounds retain the exported placement and nested native transfor
     });
 });
 
-test('help identifies input contracts and the editable default runs from another directory', async () => {
+test('help identifies input contracts without exporting', async () => {
     await fixture(async tmp => {
         const help = invoke(tmp, '--help');
         expect(help.exitCode).toBe(0);
@@ -117,6 +117,11 @@ test('help identifies input contracts and the editable default runs from another
         expect(usage).toMatch(/profile\s+One directed, indexed LINES cycle in a \.gltf file[\s\S]*reference\/gltf\/section\.ts, sampledSection/);
         expect(usage).toContain('reference/gltf/normal-track.ts');
         expect(readdirSync(tmp)).toEqual(['inputs']);
+    });
+});
+
+test('the editable default runs from another directory', async () => {
+    await fixture(async tmp => {
         const run = invoke(tmp);
         expect(run.exitCode).toBe(0);
         expect(await Bun.file(JSON.parse(run.stdout.toString()).gltfPath).exists()).toBe(true);
