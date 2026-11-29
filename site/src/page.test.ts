@@ -84,8 +84,18 @@ test('purpose precedes scoped authoring references',()=>{
   const usdSection=source+'reference/usd/section.py';
   const usdExample=source+'assets/usd-section/PROVENANCE.md';
   expect([...profile.matchAll(/href="([^"]+)"/g)].map(m=>m[1])).toEqual([profileUrl, preflightUrl, usdSection, usdExample]);
-  expect(llms).toContain(`</div>\n\n[Provisional matching-end recovery](${profileUrl}) · [glTF profile preflight](${preflightUrl}) · [USD section reader](${usdSection}) ([example](${usdExample}))`);
+  for (const url of [profileUrl, preflightUrl, usdSection, usdExample]) expect(llms).toContain(`](${url})`);
 });
+test('the guide includes one asynchronous GoatCounter script and llms.txt does not', () => {
+  const { html, llms } = render(root);
+  const counters = [...html.matchAll(/<script\b[^>]*\bdata-goatcounter="([^"]+)"[^>]*>/g)];
+  expect(counters).toHaveLength(1);
+  expect(counters[0]![1]).toBe('https://dylanebert.goatcounter.com/count');
+  expect(counters[0]![0]).toMatch(/\basync\b/);
+  expect(counters[0]![0]).toContain('src="https://gc.zgo.at/count.js"');
+  expect(llms).not.toContain('goatcounter');
+});
+
 test('published headings keep their order, hierarchy and public anchors', () => {
   const { html, llms } = render(root);
   const headings = [
@@ -183,8 +193,7 @@ test('recipes link to their function entries in the following section',()=>{
   const referenceHtml = html.slice(html.indexOf('<h2 id="placement-reference"'), html.indexOf('</main>'));
   const table = referenceHtml.match(/<table>[\s\S]*?<\/table>/)![0];
   expect(referenceHtml.trim()).toEndWith('</table>');
-  const lastRow = 'placements combined in input order |';
-  expect(llms.trim()).toEndWith(lastRow);
+  expect(llms.trim().split('\n').at(-1)).toMatch(/^\| \[`join`\]/);
   expect(table.match(/<th>/g)).toHaveLength(2);
   expect(table.match(/<tbody>[\s\S]*<\/tbody>/)![0].match(/<tr>/g)).toHaveLength(5);
   expect(table).toContain('<th>function</th>\n<th>returns</th>');

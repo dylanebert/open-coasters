@@ -52,11 +52,11 @@ path to generate geometry.
 </picture>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/figures/profile-extrusion-dark.png">
-  <img src="assets/figures/profile-extrusion-light.png" alt="The same rail-sized profile extruded into one long uncapped rail in a straight track segment, in the tie-context view. Origin O and X/Y/Z axes mark that rail; all ties and the opposite rail are ghosted with opaque illustration colors.">
+  <img src="assets/figures/profile-extrusion-light.png" alt="The profile forms an uncapped rail in a straight track segment. Its origin and axes are marked; the ties and opposite rail are faint.">
 </picture>
 </div>
 
-[Provisional matching-end recovery](reference/profile.ts) · [glTF profile preflight](reference/gltf/profile.ts) · [USD section reader](reference/usd/section.py) ([example](assets/usd-section/PROVENANCE.md))
+[Recover a cross-section from an uncapped extrusion](reference/profile.ts) ([glTF input checks](reference/gltf/profile.ts)). To read curves drawn directly as a section, see the [USD section reader](reference/usd/section.py) and its [example](assets/usd-section/PROVENANCE.md).
 
 ### shared conventions <a name="asset-conventions"></a>
 
@@ -68,9 +68,7 @@ path to generate geometry.
 
 <span id="construction-contract--placements"></span>A recipe places parts or sweeps profiles along a path. Contributors can share an asset with or without a recipe. Other tools can read the exported geometry without running the recipe or supporting its [operations](#placement-reference).
 
-The TypeScript examples share a 5 m `path`. To place ties, supply a `tie` loaded from glTF.
-
-Place a tie 2 m from the start of the path. [`sampleFrames`](#placement-reference--sampleframes) gives a position and orientation there; [`instance`](#placement-reference--instance) places the tie in that frame.
+Place a tie 2 m from the start of the path. The examples share a 5 m `path`; `tie` is a part loaded from glTF. [`sampleFrames`](#placement-reference--sampleframes) gives a position and orientation at 2 m; [`instance`](#placement-reference--instance) places the tie in that frame.
 
 ```ts
 const frames = sampleFrames(path, [2]);
@@ -107,7 +105,7 @@ const ties = repeat(tie, {
 
 ### sweep a rail <a name="construction-contract--sweep-a-rail"></a>
 
-The rail follows the path 0.60 m to its left. Sample the path at its stations up to the chosen end (`trackEnd`). The TypeScript helper [`offsetFrames`](reference/geometry.ts) shifts those frames sideways without turning them; it is not part of the recipe API. [`sweep`](#placement-reference--sweep) takes a decoded cross-section (`profile`) and a glTF material (`metal`) for the walls and end caps. The faint line is the path centerline.
+Sweep a rail 0.60 m left of the path. Sample frames at each recorded distance in `path.distances` at or before `trackEnd`. Shift the frames sideways without turning them with [`offsetFrames`](reference/geometry.ts), a helper outside the recipe API. [`sweep`](#placement-reference--sweep) takes a decoded cross-section (`profile`) and a glTF material (`metal`) for the walls and end caps. The faint line is the path centerline.
 
 ```ts
 const trackEnd = 5.00;
@@ -133,7 +131,7 @@ const rail = sweep(
 
 ### putting it together <a name="construction-contract--putting-it-together"></a>
 
-Sweep both rails from the same stations and [`join`](#placement-reference--join) them with the ties. Spacing changes only the ties. Leave the last tie station at least 0.06 m before the cut so its ends stay inside the rails.
+Sweep both rails and [`join`](#placement-reference--join) them with the ties. Use the same frames for both rails, including one at the cut even when that distance is not recorded in the path. Spacing changes only the ties, whose placement distances must be less than `trackEnd - 0.06`.
 
 ```ts
 const spacing = 0.6;
@@ -175,7 +173,7 @@ const track = join([leftRail, rightRail, ties]);
 
 ### leave a gap between ties <a name="construction-contract--leave-a-gap-between-ties"></a>
 
-In the joined recipe, replace the `ties` block with this one. Set an `excluded` span from 1.1 m to `gapEnd`.
+Leave a gap without changing the rails. Replace the joined recipe’s `ties` block to omit ties placed at or after 1.1 m and before `gapEnd`.
 
 ```ts
 const gapEnd = 2.2;
@@ -197,7 +195,7 @@ const ties = repeat(tie, {
 </picture>
 </figure>
 
-Only the ties inside the span are left out. The rails and the remaining ties stay in place.
+The remaining ties stay at their original distances.
 
 ## recipe API <a name="placement-reference"></a>
 
@@ -205,6 +203,6 @@ Only the ties inside the span are left out. The rails and the remaining ties sta
 | --- | --- |
 | <span id="placement-reference--sampleframes">[`sampleFrames`](reference/geometry.ts)</span>`(path, distances)` | a frame at each requested distance |
 | <span id="placement-reference--instance">[`instance`](reference/gltf/placement.ts)</span>`(content, frames)` | one placement per frame |
-| <span id="placement-reference--repeat">[`repeat`](reference/gltf/repeat.ts)</span>`(content, options)` | placements at evenly spaced candidates that pass the span filters |
+| <span id="placement-reference--repeat">[`repeat`](reference/gltf/repeat.ts)</span>`(content, options)` | placements at regularly spaced distances in an `allowed` span and outside all `excluded` spans |
 | <span id="placement-reference--sweep">[`sweep`](reference/gltf/sweep.ts)</span>`(section, frames, material)` | one placement of geometry swept from a [decoded section](reference/gltf/section.ts) through ordered [frames](reference/geometry.ts) |
-| <span id="placement-reference--join">[`join`](reference/gltf/placement.ts)</span>`(constructions)` | placements combined in input order |
+| <span id="placement-reference--join">[`join`](reference/gltf/placement.ts)</span>`(constructions)` | placements from the supplied recipe results, in input order |
