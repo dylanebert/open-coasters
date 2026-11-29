@@ -1,4 +1,4 @@
-// Consumer visualization only. The original records stay in their offline homes.
+// Derive visualization colors from recorded motion without changing the recording.
 import path from './loop-path.json';
 import state from '../fixtures/loop-state.json';
 

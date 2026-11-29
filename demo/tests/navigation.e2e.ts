@@ -1,6 +1,5 @@
 import { test, expect } from '@playwright/test';
 import { exampleMenu } from './navigation';
-const root='/home/dylan/.local/share/open-coasters/placement-navigation';
 for(const phone of [false,true]) test(`navigation and gap paths ${phone?'phone':'desktop'}`,async({page})=>{
  if(phone) await page.setViewportSize({width:390,height:844});
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
@@ -40,7 +39,7 @@ for(const phone of [false,true]) test(`navigation and gap paths ${phone?'phone':
  await end.press('ControlOrMeta+z');await expect(page.locator('[name=assembly-path]')).toHaveValue('loop');await expect(end).toHaveValue(loopMax!);
  await end.press('ControlOrMeta+z');await expect(end).toHaveValue('5');
  await page.evaluate(async()=>{await (window as any).step();});
- await page.screenshot({path:`${root}/${phone?'phone':'desktop'}-navigation.png`});
+ await page.screenshot({path:test.info().outputPath('navigation.png')});
  const bounds=await page.evaluate(()=>{
   const a=document.querySelector('aside')!.getBoundingClientRect(),n=document.querySelector('nav')!.getBoundingClientRect(),m=document.querySelector('main')!.getBoundingClientRect();
   return {right:a.right,top:a.top,left:a.left,bottom:a.bottom,navTop:n.top,navBottom:n.bottom,navLeft:n.left,navRight:n.right,width:innerWidth,height:innerHeight,sceneWidth:m.width,sceneHeight:m.height};

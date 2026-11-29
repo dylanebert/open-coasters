@@ -6,7 +6,7 @@
 bun demo/tools/export-loop.ts /path/to/KexEdit
 ```
 
-The checkout must match the pin with no tracked source, package or lockfile changes. Generation is a source-boundary spike, not a routine app check; normal app, build and tests need no sibling checkout.
+The checkout must match the pin with no tracked source, package or lockfile changes. Only regeneration needs the KexEdit checkout; the demo and its tests use the recorded files.
 
 Tune authored motion inputs against both realized rider experience and shape; do not fit geometry afterward by moving emitted poses or scaling the mesh. The records describe a lossless point mass with zero COM offset, not a train-clearance or safety model. `demo/src/loop-path.json` holds distance, position and XYZW quaternion in KexEdit coordinates; `demo/fixtures/loop-state.json` holds provenance and matching state/intent samples.
 
@@ -26,7 +26,6 @@ Requalify record, interpolation, profile or supported-control changes with the i
 - Define each force-timing window by named force/motion boundaries, distinguishing complete unloading/reloading from a threshold-defined core
 - Compare metric-scale side, front and top views of the actual centerline alongside perspective captures and independently reconstructed force/time curves. Visibility and camera framing alone are not shape inspection
 - Make bounded heuristic input changes, measure their downstream effects, and compensate explicitly while checking both experience and geometry. The fitting mathematics remains open; add no universal optimizer for this example
-- Recheck inherited constraints against the current reference. A former diagnostic's bank lobes or nonplanarity are not requirements for every loop; do not refresh golden coordinates or shape metrics as a substitute for a reference check
-- Keep independent physics, interpolation and emitted-geometry checks. Stop before wider renderer qualification when the shape contradicts the reference or the person's accepted example; record the mismatch rather than calling it taste left over after a technical pass
+- If the loop misses the reference shape, report the mismatch before running renderer checks or updating expected coordinates
 
 `loop.oracle.ts` predates the current chooser and field names; update it before reuse. It is an inspection aid, not a shape verdict.

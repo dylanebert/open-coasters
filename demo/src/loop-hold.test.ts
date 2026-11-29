@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import path from "./loop-path.json";
 import state from "../fixtures/loop-state.json";
 
-// Independent quaternion phase and the selected D C1 Hermite/cosine guide.
+// Independent quaternion phase and C1 Hermite/cosine force guide.
 const phase = (p: number[]) => {
   const [x,y,z,w] = p.slice(4);
   const angle = Math.atan2(2*(w*x-y*z), 1-2*(x*x+y*y));
@@ -15,7 +15,7 @@ const guide = (theta: number) => {
   const u=(xi-a)/(b-a), v=2+2*Math.cos(b), d=-2*Math.sin(b)*(b-a);
   return 4+(v-4)*(3*u*u-2*u*u*u)+d*(u*u*u-u*u);
 };
-test("selected D guide: short held shoulders and full Hermite/cosine crown dip", () => {
+test("force guide: short held shoulders and full Hermite/cosine crown dip", () => {
   let holds = 0;
   for (let i=0; i<path.length-1; i++) {
     const theta = phase(path[i]);
@@ -28,7 +28,7 @@ test("selected D guide: short held shoulders and full Hermite/cosine crown dip",
   expect(holds).toBeGreaterThan(250);
 });
 
-test("selected D guide rejects cosine, former notch, one-sided and stale fields; joins are C1", () => {
+test("force guide rejects plain cosine, sine-squared notch, one-sided and lagged fields; joins are C1", () => {
   const matches = (field: (theta: number, i: number) => number) => path.slice(0,-1)
     .every((p,i) => Math.abs(state.samples[i][2]-field(phase(p),i)) < 1e-8);
   expect(matches(theta => 2+2*Math.cos(theta))).toBe(false);
@@ -36,8 +36,8 @@ test("selected D guide rejects cosine, former notch, one-sided and stale fields;
   expect(matches(theta => theta < Math.PI ? guide(theta) : 4)).toBe(false);
   expect(matches((_,i) => state.samples[Math.max(0,i-10)][2])).toBe(false);
   for (const theta of [Math.PI/4,5*Math.PI/12,Math.PI,19*Math.PI/12,7*Math.PI/4]) {
-    // Smaller difference step resolves D's short, high-curvature Hermite joins;
-    // derivative tolerances are unchanged, and C2 is not asserted.
+    // A small difference step resolves the short, high-curvature Hermite joins.
+    // Only first-derivative continuity is checked.
     const h=1e-6, left=(guide(theta)-guide(theta-h))/h, right=(guide(theta+h)-guide(theta))/h;
     expect(Math.abs(left-right)).toBeLessThan(.00013);
     const expected=theta===Math.PI/4||theta===7*Math.PI/4||theta===Math.PI?0:-2*Math.sin(theta);

@@ -27,7 +27,7 @@ function railOracle(gpu: any, separation: number, straight = false) {
   return {separation,expectedPoints:expected.length,actualIndexedVertices:gpu.positions.length,maxError,tolerance};
 }
 const [mode, outputArg] = process.argv.slice(2);
-const output = resolve(outputArg ?? '/home/dylan/.local/share/open-coasters/placement-architecture');
+const output = resolve(outputArg ?? resolve(import.meta.dir, '../test-results/placement'));
 const root = resolve(import.meta.dir, '..'), built = resolve(output, 'built');
 await mkdir(output, { recursive: true });
 const save = (name: string, value: any) => writeFile(resolve(output, name), JSON.stringify(value, null, 2));

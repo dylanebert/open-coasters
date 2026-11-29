@@ -2,7 +2,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { TraceMap, originalPositionFor } from '@jridgewell/trace-mapping';
-const dir=resolve(process.argv[2]??'/home/dylan/.local/share/open-coasters/placement-architecture');
+const dir=resolve(process.argv[2]??resolve(import.meta.dir, '../test-results/placement'));
 const load=async(name:string)=>JSON.parse(await readFile(resolve(dir,name),'utf8'));
 const baseline=await load('baseline.json');
 const stats=(a:number[])=>{a.sort((x,y)=>x-y);return {n:a.length,min:a[0],median:a.length%2?a[a.length>>1]:(a[(a.length>>1)-1]+a[a.length>>1])/2,p95:a[Math.ceil(a.length*.95)-1],max:a.at(-1),sum:a.reduce((s,x)=>s+x,0)};};

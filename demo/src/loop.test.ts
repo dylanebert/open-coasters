@@ -261,7 +261,7 @@ test("independent recorded velocity differences and geometry/state recover autho
 
 const scale = (a: number[], k: number) => a.map((x) => x * k);
 
-test("selected D spatial loop: independently measured chord curvature and plane departure", () => {
+test("recorded spatial loop: independently measured chord curvature and plane departure", () => {
   const tangent = (i: number) => {
     const d = sub(world(path[i + 1]), world(path[i - 1]));
     return scale(d, 1 / norm(d));
@@ -271,12 +271,12 @@ test("selected D spatial loop: independently measured chord curvature and plane 
     (path[i + 1][0] - path[i - 1][0]);
   const crown = path.reduce((best, p, i) => p[2] > path[best][2] ? i : best, 0);
   const curvatures = path.slice(2, -2).map((_, i) => curvature(i + 2));
-  // Same centered position-only stencil over ALL records of base 5841663:
-  // minimum .09886412384832682, maximum .36294102465411104 per meter.
+  // The upper bound is a comparison with a tighter-curving reference,
+  // measured with the same centered position-only stencil.
   expect(Math.max(...curvatures)).toBeLessThan(0.36294102465411104);
   expect(Math.min(...curvatures)).toBeCloseTo(0.03434970964411073, 9);
   expect(Math.max(...curvatures)).toBeCloseTo(0.10661124226653172, 9);
-  // Selected D has a narrow crown and broader lower body; not circular.
+  // The crown curves more tightly than the lower body.
   expect(curvature(crown) / Math.min(...curvatures)).toBeCloseTo(3.1037014103206624, 9);
   const a = sub(world(path[crown]), world(path[0])),
     b = sub(world(path.at(-1)!), world(path[0]));

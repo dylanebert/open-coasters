@@ -1,4 +1,4 @@
-// Offline authoring spike only. Run with an explicit, clean KexEdit source checkout.
+// Generate the offline loop recording from an explicit, clean KexEdit source checkout.
 // No KexEdit code is copied; dynamic imports below execute that checkout's policies.
 import { resolve } from "node:path";
 

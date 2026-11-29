@@ -131,7 +131,7 @@ test('native indices accept only non-normalized unsigned scalar encodings and ch
         (f: ReturnType<typeof fixture>) => f.doc.accessors[1].count = 4,
     ]) { const f = fixture(); mutate(f); refuses(f, ''); }
 }, TIMEOUT.cheap);
-test('original tight POSITION bytes and FLOAT-index review counterexamples are refused before branding', () => {
+test('nonfinite packed POSITION and FLOAT indices are refused before branding', () => {
     const doc = structuredClone(witness), bytes = Uint8Array.from(atob(doc.buffers[0].uri.split(',')[1]), c => c.charCodeAt(0));
     new DataView(bytes.buffer).setFloat32(0, NaN, true);
     expect(() => nativeSnapshot(doc, [bytes])).toThrow('nonfinite POSITION');

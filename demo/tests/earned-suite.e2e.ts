@@ -1,7 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { exampleMenu } from './navigation';
-const root = '/home/dylan/.local/share/open-coasters/placement-navigation';
-for (const phone of [false, true]) test(`earned placement suite ${phone ? 'phone' : 'desktop'}`, async ({ page }) => {
+for (const phone of [false, true]) test(`placement controls and history on ${phone ? 'phone' : 'desktop'}`, async ({ page }) => {
   if (phone) await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('./?example=station&stepped');
   await page.locator('body[data-ready=true]').waitFor();
@@ -29,6 +28,6 @@ for (const phone of [false, true]) test(`earned placement suite ${phone ? 'phone
   await start.press('ControlOrMeta+Shift+z'); await expect(start).toHaveValue('2.125');
   expect(await page.evaluate(()=>(window as any).demo.orbit())).toEqual(camera);
   await menu.selectOption('ties'); await menu.selectOption('station'); await expect(start).toHaveValue('2.125');
-  await page.screenshot({path:`${root}/${phone?'phone':'desktop'}.png`,fullPage:true});
+  await page.screenshot({path:test.info().outputPath('placement.png'),fullPage:true});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });

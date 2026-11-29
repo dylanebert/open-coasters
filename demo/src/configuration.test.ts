@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import { history, preview, commit, undo, redo, initialConfiguration, effective, linearColor } from './configuration';
 import { defaults, generate } from './track';
 
-test('earned entry fixes native Bar defaults without changing procedural fixture defaults', () => {
+test('initial configuration uses native Bar defaults without changing procedural fixture defaults', () => {
   expect(defaults.fixed).toBe(false);
   expect(initialConfiguration.selected).toBe('ties');
   expect(effective(initialConfiguration).assembly).toMatchObject({tie:'assembly-tie-bar', spacing:.65, separation:1.2});

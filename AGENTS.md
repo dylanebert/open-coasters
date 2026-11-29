@@ -1,6 +1,6 @@
 # Open Coasters
 
-`README.md` is reserved for the person's front page. Keep agent instructions here or in scoped `AGENTS.md` files, not parallel user guides.
+Get maintainer approval before changing a README claim. Keep agent instructions in `AGENTS.md` files, not in a parallel user guide.
 
 [spec.md](spec.md) is the source for the published guide; its section order is the reading order. In `reference/`, keep an operation outside `gltf/` and `usd/` only if neither its inputs nor its outputs depend on a format. Keep asset evidence, reproduction and notices under `assets/`.
 
@@ -23,7 +23,7 @@ The demo requires WebGPU. The Bun preload supplies the shader transform; Vite us
 
 Iterate on affected CPU files. `bun run test` is the cheap CPU default; exhaustive geometry (`*.node.ts`), GPU (`*.gpu.test.ts`) and browser (`*.e2e.ts`) checks are explicit tiers. Budgets come from Shallot's `testing` export.
 
-Use CPU state or native bytes where they can decide the claim. Run an affected GPU file for a changed device/resource boundary, or one headless browser subject for changed built-page input, loading or presentation. Dawn requires an adapter. Playwright needs an installed Chromium (`bunx playwright install chromium` if missing) and tests the built `/open-coasters/` route; open no desktop windows unless the person asks.
+Use CPU state or native bytes where they can decide the claim. Run an affected GPU file for a changed device/resource boundary, or one headless browser subject for changed built-page input, loading or presentation. Dawn requires an adapter. Playwright needs an installed Chromium (`bunx playwright install chromium` if missing) and tests the built `/open-coasters/` route; use headless Chromium unless an interactive run is requested.
 
 Run explicit files with `bun test ./src/<subject>.node.ts`, `bun test ./src/<subject>.gpu.test.ts` or `bunx playwright test tests/<subject>.e2e.ts`. Full slow tiers are dispatch-only in `.github/workflows/test.yml`; run them for a named change or doubt, not every local landing.
 
@@ -37,6 +37,6 @@ Install `demo/` dependencies before `bun run build`. `bun run preview` serves th
 
 `site/package.json` lists the asset plate capture and annotation commands. Captures require a GPU; annotations reuse the raw PNGs.
 
-For the one-tie still, build and serve `visualizer/` separately. From `visualizer/`, run `VISUALIZER_URL=<served app URL> bun run capture` on the GPU host.
+For the one-tie still, build and serve `visualizer/` separately. From `visualizer/`, run `VISUALIZER_URL=<served app URL> bun run capture` with a native WebGPU adapter.
 
 Pre-land check: `bun test ./reference ./examples/one-tie.test.ts ./examples/repeated-tie.test.ts ./visualizer/model.test.ts && cd demo && bun install --frozen-lockfile && bun check -p tsconfig.json ../reference/gltf/part.test.ts ../reference/profile.test.ts ../reference/gltf/profile.test.ts && bun check && bun run typecheck && bun run test && bun test ./tools/normal-track.test.ts && cd ../site && bun install --frozen-lockfile && bun run test`.

@@ -58,7 +58,7 @@ test('built ordinary curve and opt-in replay share the scene; canvas bends, retu
   expect(errors).toEqual([]);
 });
 
-test('plain private URL plays without stepping and settles', async ({page}) => {
+test('unlisted replay URL plays without stepping and settles', async ({page}) => {
   await page.goto(replay);
   await ready(page);
   expect(await page.evaluate(() => 'step' in window)).toBe(false);

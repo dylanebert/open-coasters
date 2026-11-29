@@ -248,7 +248,7 @@ test('changing gauge moves only the left and right rails',()=>{
 }, TIMEOUT.cheap);
 
 test('native float32 precision collapse refuses atomically at ordinary and translated coordinates',()=>{
- // Exact review counterexample, then the same representability failure on other axes/scales.
+ // Exercise the same representability failure on several axes and scales.
  for (const [a,b] of [
   [[0,0,1],[0,0,1-1e-8]],
   [[0,0,1e8],[0,0,1e8-1]],
