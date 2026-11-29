@@ -3,6 +3,7 @@ import { relative, resolve } from 'node:path';
 import { boundedPath } from './paths';
 import { Marked } from 'marked';
 import { githubIcon, styles, themeScript } from './chrome';
+import { recipeControls } from './recipe-controls';
 export const base = '/open-coasters/';
 const repo = 'https://github.com/dylanebert/open-coasters';
 const slug = (s: string) => s.toLowerCase().replace(/<[^>]*>/g,'').replace(/[^\w\s-]/g,'').replace(/\s/g,'-');
@@ -52,7 +53,7 @@ export function render(root: string, sourceRef = 'main') {
   renderer.image = ({href,text}) => `<img src="${url(href)}" alt="${text.replaceAll('"','&quot;')}">`;
   renderer.html = ({text}) => rewriteAttributes(text,url);
   parser.use({renderer});
-  const body = parser.parser(tokens);
+  const body = recipeControls(parser.parser(tokens));
   // Keep the complete narrative, including reference disclosures and figure descriptions.
   const publicUrl = (value: string) => url(value).replace(/^#/,base+'#');
   const llms = rewriteAttributes(spec,publicUrl)
@@ -62,5 +63,5 @@ export function render(root: string, sourceRef = 'main') {
     .replace(/<a href="([^"]+)">([^<]+)<\/a>/g,'[$2]($1)')
     .replace(/<source[^>]*>/g,'').replace(/<\/?(?:figure|figcaption|picture|details|summary|span)[^>]*>/g,'')+'\n';
   const css = styles(base);
-  return {assets, llms, html:`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Open Coasters</title><link rel="alternate" type="text/plain" href="${base}llms.txt"><style>${css}</style></head><body><header><a class="icon" href="${repo}/" aria-label="GitHub" title="GitHub">${githubIcon}</a><button class="toggle" hidden data-toggle type="button" aria-label="Toggle light and dark" title="Toggle light and dark">◐</button></header><main>${body}</main><footer><a href="${base}llms.txt">llms.txt</a><a href="${repo}">github</a><a href="${source}LICENSE">license</a></footer><script>${themeScript}</script></body></html>`};
+  return {assets, llms, html:`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Open Coasters</title><link rel="alternate" type="text/plain" href="${base}llms.txt"><style>${css}</style></head><body><header><a class="icon" href="${repo}/" aria-label="GitHub" title="GitHub">${githubIcon}</a><button class="toggle" hidden data-toggle type="button" aria-label="Toggle light and dark" title="Toggle light and dark">◐</button></header><main>${body}</main><footer><a href="${base}llms.txt">llms.txt</a><a href="${repo}">github</a><a href="${source}LICENSE">license</a></footer><script>${themeScript}</script><script type="module" src="${base}recipes/controls.js"></script></body></html>`};
 }

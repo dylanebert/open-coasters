@@ -152,7 +152,7 @@ test('Markdown, HTML and llms.txt share the direct recipe and captured still', (
   expect(page.html).toContain(`src="/open-coasters/${path}"`);
   expect(page.llms).toContain(`![${alt}](/open-coasters/${path})`);
   const snippet = 'const frames = sampleFrames(path, [2]);\nconst result = instance(tie, frames);';
-  expect(page.html).toContain(snippet);
+  expect(page.html.replace(/<span class="recipe-literal">([^<]+)<\/span>|<input type="range"[^>]*>/g, '$1')).toContain(snippet);
   expect(page.llms).toContain(snippet);
   expect(page.html).not.toMatch(/iframe|\/visualizer\//);
   const receipt = JSON.parse(readFileSync(resolve(root, 'assets/figures/one-tie-capture.json'), 'utf8'));

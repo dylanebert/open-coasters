@@ -14,11 +14,16 @@ test('built spec: desktop/phone, themes, persistence, no JS, LLM and demo',async
   for(const path of ['/open-coasters/%2f..%2f..%2f..%2fAGENTS.md','/open-coasters/%zz'])expect((await request.get(path)).status()).toBe(400);
   expect((await request.get('/open-coasters/sources/spec.md')).status()).toBe(404);
   expect((await request.get('/open-coasters/draft/construction/sweep.ts.txt')).status()).toBe(404);
+  expect((await request.get('/open-coasters/visualizer/?preview')).status()).toBe(404);
+  expect((await request.get('/open-coasters/recipes/controls.js')).ok()).toBe(true);
   for (const [path, notice] of [
     ['LICENSE','MIT License'],
     ['demo/THIRD-PARTY-NOTICES.md','@dylanebert/shallot'],
     ['demo/licenses/shallot/LICENSE-BOX3D','Erin Catto'],
     ['demo/licenses/shallot/crates/mikktspace/licenses/LICENSE-ZLIB','Morten S. Mikkelsen'],
+    ['recipes/THIRD-PARTY-NOTICES.md','@dylanebert/shallot'],
+    ['recipes/licenses/shallot/LICENSE-BOX3D','Erin Catto'],
+    ['recipes/licenses/shallot/crates/mikktspace/licenses/LICENSE-ZLIB','Morten S. Mikkelsen'],
   ]) {
     const response = await request.get(`/open-coasters/${path}`);
     expect(response.status(),path).toBe(200);
@@ -27,6 +32,7 @@ test('built spec: desktop/phone, themes, persistence, no JS, LLM and demo',async
   const llms=await (await request.get('/open-coasters/llms.txt')).text();
   expect(llms).toContain('/open-coasters/assets/figures/tie-frame-light.png');
   expect(llms).toContain('[recipe API](/open-coasters/#placement-reference)');
+  await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
   await page.goto('/open-coasters/');
   await expect(page.locator('#placement-reference + table')).toBeVisible();
   await expect(page.locator('h1')).toHaveCount(1);
@@ -65,7 +71,7 @@ test('built spec: desktop/phone, themes, persistence, no JS, LLM and demo',async
         expect(await panel.evaluate(pre => pre.scrollWidth <= pre.clientWidth), `${width}px ${theme}: recipe code must fit`).toBe(true);
       }
       await expect(page.locator('pre:has(+ .repeated-ties)')).toHaveText(/const spacing = 0\.6;\nconst ties = repeat\(tie, \{\n  path,/);
-      await expect(page.locator('iframe, main input[type=range]')).toHaveCount(0);
+      await expect(page.locator('iframe, .recipe-live, main input[type=range]:visible')).toHaveCount(0);
       const oneTieCode = page.locator('pre:has(+ .one-tie)');
       const [above, below, vertical, inset] = await oneTieCode.evaluate(pre => {
         const rect = pre.getBoundingClientRect(), style = getComputedStyle(pre);
@@ -145,12 +151,12 @@ test('recipe stills and fragments work without JavaScript', async ({browser}) =>
     const previewRequests: string[] = [];
     page.on('request', request => {
       const url = new URL(request.url());
-      if (url.pathname.includes('/visualizer/') || url.searchParams.has('repeated')) previewRequests.push(url.href);
+      if (url.pathname.startsWith('/open-coasters/recipes/')) previewRequests.push(url.href);
     });
     for (const colorScheme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme });
       await page.goto('/open-coasters/');
-      await expect(page.locator('iframe, main input[type=range]')).toHaveCount(0);
+      await expect(page.locator('iframe, .recipe-live, main input[type=range]:visible')).toHaveCount(0);
       const oneTieWidth = (await page.locator('.one-tie picture').boundingBox())!.width;
       const wall = colorScheme === 'light' ? [119, 117, 111] : [170, 167, 156];
       for (const [panel, landmarks] of Object.entries(recipeLandmarks)) {

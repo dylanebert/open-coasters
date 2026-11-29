@@ -28,14 +28,23 @@ img{display:block;max-width:100%;height:auto}picture{display:block;max-width:560
 .one-tie,.repeated-ties,.swept-rail,.joined-track,.tie-gap{margin:24px 0}
 :is(.one-tie,.repeated-ties,.swept-rail,.joined-track,.tie-gap) picture{max-width:540px}
 pre{overflow:auto;margin:24px 0;padding:20px 24px;background:var(--bg2);border-radius:2px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--line),var(--muted) 40%)}code,pre{font-family:Mono,monospace;font-size:.85em}
-pre:has(+ :is(.swept-rail,.joined-track,.tie-gap)){white-space:pre-wrap}
+pre:has(+ [data-recipe]){white-space:pre-wrap}
+[data-recipe] picture{position:relative}
+.recipe-live,.recipe-live canvas,.recipe-live svg{position:absolute;inset:0;width:100%;height:100%}
+.recipe-live{pointer-events:none}
+.recipe-range{width:clamp(32px,10vw,80px);height:1em;vertical-align:middle;margin:0 0 0 8px;accent-color:var(--gold)}
+.recipe-range[hidden]{display:inline-block;visibility:hidden}
+.recipe-literal:has(~ .recipe-range:not([hidden])){color:var(--gold)}
+pre:has(+ .one-tie) .recipe-literal{display:inline-block;min-width:3ch}
+@media(max-width:400px){pre:has(+ .one-tie) code{letter-spacing:-.05em}pre:has(+ .one-tie) .recipe-range{width:32px}}
+.recipe-range:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 table{display:block;overflow:auto;border-collapse:collapse}td,th{padding:8px 12px;border-bottom:1px solid var(--line);text-align:left}
 summary{cursor:pointer;color:var(--muted);font-size:15px}summary:hover{color:var(--ink)}details{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:16px 0;margin:24px 0}
 .icon{display:inline-flex;align-items:center;justify-content:center;color:var(--muted);text-decoration:none;min-width:30px;min-height:30px;vertical-align:middle}
 .icon svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 .icon:hover{color:var(--gold)}
 .toggle{position:fixed;z-index:1;top:14px;right:14px;width:30px;height:30px;padding:0;border:1px solid var(--line);border-radius:2px;background:var(--bg);color:var(--muted);font:14px/1 system-ui,sans-serif;cursor:pointer}.toggle:hover{color:var(--gold)}
-[hidden]{display:none!important}
+[hidden]:not(.recipe-range){display:none!important}
 button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 footer{display:flex;gap:20px;flex-wrap:wrap;border-top:1px solid var(--line);font:12px/1.5 Mono,monospace;color:var(--muted);padding-top:20px;padding-bottom:64px}
 @media(max-width:600px){main,header,footer{padding-left:16px;padding-right:16px}pre{padding-inline:16px}body{font-size:16px}h1{font-size:30px}h2{font-size:29px}h3{font-size:21px}}

@@ -21,7 +21,9 @@ test('sweep links the API row and both stills through the static guide', () => {
 });
 
 test('the joined recipe and single gap plate follow the individual operations and precede the recipe API', () => {
-  const { html, llms } = render(root);
+  const page = render(root);
+  const { llms } = page;
+  const html = page.html.replace(/<span class="recipe-literal">([^<]+)<\/span>|<input type="range"[^>]*>/g, '$1');
   expect(html).toContain('id="placement-reference--join"');
   for (const [output, recipeStart, link, reference] of [
     [html, '<h2 id="construction-contract">', '<a href="#placement-reference--join"><code>join</code></a>', '<h2 id="placement-reference">'],

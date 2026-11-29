@@ -3,10 +3,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "bun test src/profile-extrusion.test.ts src/plate.test.ts src/profile-plate.test.ts src/page.test.ts src/chrome.test.ts src/http.test.ts src/sweep-links.test.ts src/track-composition.test.ts",
+    "test": "bun test src/profile-extrusion.test.ts src/plate.test.ts src/profile-plate.test.ts src/page.test.ts src/chrome.test.ts src/http.test.ts src/sweep-links.test.ts src/track-composition.test.ts src/recipe-controls.test.ts",
     "build": "bun scripts/build.ts",
     "preview": "bun scripts/serve.ts",
     "test:page": "playwright test",
+    "test:recipes": "NATIVE_WEBGPU=1 playwright test",
     "capture": "bun --preload ./scripts/preload.ts scripts/capture.ts",
     "annotations": "bun scripts/annotations.ts",
     "capture:profile": "bun --preload ./scripts/preload.ts scripts/profile-capture.ts",

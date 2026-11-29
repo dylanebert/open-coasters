@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "vite build --outDir \"${VISUALIZER_OUT:-dist}\" && mkdir -p \"${VISUALIZER_OUT:-dist}/assets\" && cp ../demo/public/assets/blitz-tie.gltf ../demo/public/assets/blitz-tie.bin \"${VISUALIZER_OUT:-dist}/assets/\"",
+    "build:recipes": "vite build --config recipes.vite.config.ts",
     "capture": "node capture.mjs"
   },
   "dependencies": {

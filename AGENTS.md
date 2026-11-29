@@ -31,9 +31,9 @@ Run explicit files with `bun test ./src/<subject>.node.ts`, `bun test ./src/<sub
 
 From `site/`, `bun install --frozen-lockfile && bun run test` checks source/output fidelity, the static HTTP boundary and committed figures without a browser or GPU.
 
-Install `demo/` dependencies before `bun run build`. `bun run preview` serves the result. To leave an existing preview alone, pass a directory without an `open-coasters/` child to `bun run build`.
+Run `bun install --frozen-lockfile` in `demo/`, `site/` and `visualizer/` before a Pages build. From `site/`, run `bun run build` and serve the result with `bun run preview`. To build elsewhere, pass `bun run build` a directory that does not already contain `open-coasters/`.
 
-`bun run test:page` is the explicit built-page browser subject. Stop the preview before running it: the check owns its server port. Playwright's matching Chromium is the default; `CHROMIUM_PATH` selects an existing executable.
+After building, `bun run test:page` checks the guide without requiring WebGPU. `bun run test:recipes` checks live edits and requires a native WebGPU adapter. Stop the preview before either check; both start their own server. Set `CHROMIUM_PATH` to use an executable other than Playwright's matching Chromium.
 
 `site/package.json` lists the asset plate capture and annotation commands. Captures require a GPU; annotations reuse the raw PNGs.
 
