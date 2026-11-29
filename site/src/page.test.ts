@@ -20,6 +20,30 @@ test('USD bindings and section evidence are linked in both guide outputs', () =>
     expect(llms).toContain(`[${label}](${url})`);
   }
 });
+test('tagged artifact pins only repository file links', () => {
+  const dir = mkdtempSync(resolve(tmpdir(), 'coasters-tagged-'));
+  try {
+    buildPage(dir, 'v0.1.0');
+    const { html, llms } = render(root);
+    const repo = 'https://github.com/dylanebert/open-coasters';
+    const tagged = (text: string) => text.replaceAll(`${repo}/blob/main/`, `${repo}/blob/v0.1.0/`);
+    expect(html).toContain(`<header><a class="icon" href="${repo}/"`);
+    expect(html).toContain(`<a href="${repo}">github</a>`);
+    expect(html).toContain(`${repo}/blob/main/LICENSE`);
+    expect(llms).toContain(`${repo}/blob/main/reference/usd/part.md`);
+    const failures = [];
+    for (const [surface, preview] of [['index.html', html], ['llms.txt', llms]] as const) {
+      const actual = readFileSync(resolve(dir, surface), 'utf8');
+      const refs = actual.split(`${repo}/blob/`).slice(1).map(tail => tail.match(/^[^/\s"')]{1,80}/)?.[0] ?? '(missing)');
+      const unexpected = [...new Set(refs.filter(ref => ref !== 'v0.1.0'))];
+      if (unexpected.length) failures.push(`${surface}: expected source ref v0.1.0, found ${unexpected.join(', ')}`);
+      else if (actual !== tagged(preview)) failures.push(`${surface}: output differs beyond pinning repository file links`);
+    }
+    expect(failures).toEqual([]);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
 test('shared figure layout retains distinct tie and profile semantic groups',()=>{
  const {html}=render(root);
  expect([...html.matchAll(/class="figure-pair tie-pair"/g)]).toHaveLength(1);

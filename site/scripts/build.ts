@@ -4,8 +4,8 @@ import { render } from '../src/page';
 import { boundedPath } from '../src/paths';
 export const root=resolve(import.meta.dir,'../..');
 export const out=resolve(root,'site/out/open-coasters');
-export function buildPage(destination=out) {
-  const page=render(root);
+export function buildPage(destination=out, sourceRef?: string) {
+  const page=render(root, sourceRef);
   mkdirSync(destination,{recursive:true});
   writeFileSync(boundedPath(destination,'index.html'),page.html);
   writeFileSync(boundedPath(destination,'llms.txt'),page.llms);
@@ -25,7 +25,7 @@ if(import.meta.main) {
   const destination = parent ? resolve(parent, 'open-coasters') : out;
   if (parent) mkdirSync(destination);
   else rmSync(resolve(root,'site/out'),{recursive:true,force:true});
-  buildPage(destination);
+  buildPage(destination, process.env.COASTERS_SOURCE_REF);
   const result=Bun.spawnSync(['bun','run','build','--base=./','--outDir',resolve(destination,'demo')],{cwd:resolve(root,'demo'),stdout:'inherit',stderr:'inherit'});
   if(result.exitCode) throw Error('Demo build failed');
   cpSync(resolve(root,'LICENSE'),boundedPath(destination,'LICENSE'));

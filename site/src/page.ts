@@ -4,12 +4,13 @@ import { boundedPath } from './paths';
 import { Marked } from 'marked';
 import { githubIcon, styles, themeScript } from './chrome';
 export const base = '/open-coasters/';
-const repo = 'https://github.com/dylanebert/open-coasters/blob/main/';
+const repo = 'https://github.com/dylanebert/open-coasters';
 const slug = (s: string) => s.toLowerCase().replace(/<[^>]*>/g,'').replace(/[^\w\s-]/g,'').replace(/\s/g,'-');
 const headingAnchor = / <a name="([\w-]+)"><\/a>$/;
 const inlineAnchor = /^<span id="([\w-]+)">$/;
 const headingId = (text: string) => headingAnchor.exec(text)?.[1] ?? slug(text);
-export function render(root: string) {
+export function render(root: string, sourceRef = 'main') {
+  const source = `${repo}/blob/${sourceRef}/`;
   const spec = readFileSync(boundedPath(root,'spec.md'),'utf8');
   const parser = new Marked();
   const tokens = parser.lexer(spec);
@@ -38,7 +39,7 @@ export function render(root: string) {
     }
     if(!existsSync(resolve(root,file))) throw Error(`Missing local target: ${file}`);
     if(/\.(png|jpg|svg)$/.test(file)) {assets.add(file); return base+file;}
-    return repo+file+(hash?'#'+hash:'');
+    return source+file+(hash?'#'+hash:'');
   }
   const rewriteAttributes = (text: string, link: (value: string) => string) =>
     text.replace(/(src|srcset|href)="([^"]+)"/g,(_,attr,value)=>`${attr}="${link(value)}"`);
@@ -61,5 +62,5 @@ export function render(root: string) {
     .replace(/<a href="([^"]+)">([^<]+)<\/a>/g,'[$2]($1)')
     .replace(/<source[^>]*>/g,'').replace(/<\/?(?:figure|figcaption|picture|details|summary|span)[^>]*>/g,'')+'\n';
   const css = styles(base);
-  return {assets, llms, html:`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Open Coasters</title><link rel="alternate" type="text/plain" href="${base}llms.txt"><style>${css}</style></head><body><header><a class="icon" href="${repo.slice(0,-10)}" aria-label="GitHub" title="GitHub">${githubIcon}</a><button class="toggle" hidden data-toggle type="button" aria-label="Toggle light and dark" title="Toggle light and dark">◐</button></header><main>${body}</main><footer><a href="${base}llms.txt">llms.txt</a><a href="https://github.com/dylanebert/open-coasters">github</a><a href="${repo}LICENSE">license</a></footer><script>${themeScript}</script></body></html>`};
+  return {assets, llms, html:`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Open Coasters</title><link rel="alternate" type="text/plain" href="${base}llms.txt"><style>${css}</style></head><body><header><a class="icon" href="${repo}/" aria-label="GitHub" title="GitHub">${githubIcon}</a><button class="toggle" hidden data-toggle type="button" aria-label="Toggle light and dark" title="Toggle light and dark">◐</button></header><main>${body}</main><footer><a href="${base}llms.txt">llms.txt</a><a href="${repo}">github</a><a href="${source}LICENSE">license</a></footer><script>${themeScript}</script></body></html>`};
 }
