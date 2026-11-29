@@ -8,18 +8,6 @@ import { render } from './page';
 import { buildPage } from '../scripts/build';
 const root=resolve(import.meta.dir,'../..');
 function fixture(run:(root:string)=>void){const dir=mkdtempSync(resolve(tmpdir(),'coasters-page-'));try{for(const name of ['spec.md','reference','assets'])cpSync(resolve(root,name),resolve(dir,name),{recursive:true,filter:s=>!s.includes('/node_modules')&&!s.includes('/out')&&!s.includes('/.git')});run(dir);}finally{rmSync(dir,{recursive:true,force:true});}}
-test('USD bindings and section evidence are linked in both guide outputs', () => {
-  const { html, llms } = render(root);
-  for (const [file, label] of [
-    ['reference/usd/part.md', 'part binding'],
-    ['reference/usd/section.py', 'section reader'],
-    ['assets/usd-section/PROVENANCE.md', 'USD section fixture'],
-  ]) {
-    const url = `https://github.com/dylanebert/open-coasters/blob/main/${file}`;
-    expect(html).toContain(`<a href="${url}">${label}</a>`);
-    expect(llms).toContain(`[${label}](${url})`);
-  }
-});
 test('tagged artifact pins only repository file links', () => {
   const dir = mkdtempSync(resolve(tmpdir(), 'coasters-tagged-'));
   try {
@@ -74,8 +62,12 @@ test('purpose precedes scoped authoring references',()=>{
   for(let i=1;i<ordered.length;i++)expect(html.indexOf(ordered[i]!)).toBeGreaterThan(html.indexOf(ordered[i-1]!));
   expect(html).toContain('<h3 id="asset-conventions">shared conventions</h3>');
   const part=html.slice(html.indexOf('id="instance-contract"'),html.indexOf('id="profile-contract"'));
-  const partUrl='https://github.com/dylanebert/open-coasters/blob/main/reference/gltf/part.ts';
-  expect([...part.matchAll(/href="([^"]+)"/g)].map(m=>m[1])).toEqual(['#construction-contract',partUrl]);
+  const source='https://github.com/dylanebert/open-coasters/blob/main/';
+  const partUrl=source+'reference/gltf/part.ts';
+  const usdPart=source+'reference/usd/part.md';
+  expect([...part.matchAll(/href="([^"]+)"/g)].map(m=>m[1])).toEqual(['#construction-contract',partUrl,usdPart]);
+  expect(part).toContain(`</div>\n\n<p>Part bindings: <a href="${partUrl}">glTF</a> · <a href="${usdPart}">USD</a></p>`);
+  expect(llms).toContain(`</div>\n\nPart bindings: [glTF](${partUrl}) · [USD](${usdPart})`);
   const common=html.slice(html.indexOf('id="asset-conventions"'),html.indexOf('id="construction-contract"'));
   const rules=[...common.matchAll(/<li>([^<]+)<\/li>/g)].map(m=>m[1]!);
   expect(rules).toEqual([
@@ -87,13 +79,12 @@ test('purpose precedes scoped authoring references',()=>{
   const profile=html.slice(html.indexOf('id="profile-contract"'),html.indexOf('id="asset-conventions"'));
   expect(profile.replace(/<[^>]*>/g,'').replace(/\s+/g,' ')).toContain('A sweep carries a profile along a path to generate geometry.');
   expect(profile).toContain('assets/figures/profile-light.png');
-  const profileUrl='https://github.com/dylanebert/open-coasters/blob/main/reference/profile.ts';
-  const preflightUrl='https://github.com/dylanebert/open-coasters/blob/main/reference/gltf/profile.ts';
-  expect([...profile.matchAll(/href="([^"]+)"/g)].map(m=>m[1])).toEqual([profileUrl, preflightUrl]);
-  expect(part).toContain(`</div>\n\n<p><a href="${partUrl}">Native glTF part contract</a></p>`);
-  expect(llms).toContain(`</div>\n\n[Native glTF part contract](${partUrl})`);
-  expect(profile).toContain(`</div>\n\n<p><a href="${profileUrl}">Provisional matching-end recovery</a> · <a href="${preflightUrl}">glTF profile preflight</a></p>`);
-  expect(llms).toContain(`</div>\n\n[Provisional matching-end recovery](${profileUrl}) · [glTF profile preflight](${preflightUrl})`);
+  const profileUrl=source+'reference/profile.ts';
+  const preflightUrl=source+'reference/gltf/profile.ts';
+  const usdSection=source+'reference/usd/section.py';
+  const usdExample=source+'assets/usd-section/PROVENANCE.md';
+  expect([...profile.matchAll(/href="([^"]+)"/g)].map(m=>m[1])).toEqual([profileUrl, preflightUrl, usdSection, usdExample]);
+  expect(llms).toContain(`</div>\n\n[Provisional matching-end recovery](${profileUrl}) · [glTF profile preflight](${preflightUrl}) · [USD section reader](${usdSection}) ([example](${usdExample}))`);
 });
 test('published headings keep their order, hierarchy and public anchors', () => {
   const { html, llms } = render(root);

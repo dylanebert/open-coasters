@@ -3,11 +3,14 @@ import { readFileSync } from 'node:fs';
 import { root } from '../scripts/build';
 import { base, render } from './page';
 
-test('sweep links the API row and both stills through the static guide', () => {
+test('the sweep example links its TypeScript helper, API operation and stills', () => {
   const guide = readFileSync(`${root}/spec.md`, 'utf8').split('### sweep a rail')[1]!.split('\n### ')[0]!;
   expect(guide).toContain('[`sweep`](#placement-reference--sweep)');
   expect(guide).not.toContain('examples/');
   const page = render(root);
+  const helper = 'https://github.com/dylanebert/open-coasters/blob/main/reference/geometry.ts';
+  expect(page.html).toContain(`<a href="${helper}"><code>offsetFrames</code></a>`);
+  expect(page.llms).toContain(`[\`offsetFrames\`](${helper})`);
   expect(page.html).toContain('<a href="#placement-reference--sweep"><code>sweep</code></a>');
   expect(page.html).toContain('id="placement-reference--sweep"');
   expect(page.llms).toContain(`[\`sweep\`](${base}#placement-reference--sweep)`);

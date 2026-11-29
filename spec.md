@@ -21,8 +21,6 @@ in this doc:
 Assets are reusable parts and profiles, independent of a track layout or
 placement recipe.
 
-For USD files, see the [part binding](reference/usd/part.md) and [section reader](reference/usd/section.py). The [USD section fixture](assets/usd-section/PROVENANCE.md) shows how to run and check the reader.
-
 ### parts <a name="instance-contract"></a>
 
 A part defines reusable geometry, materials and hierarchy. A
@@ -39,7 +37,7 @@ A part defines reusable geometry, materials and hierarchy. A
 </picture>
 </div>
 
-[Native glTF part contract](reference/gltf/part.ts)
+Part bindings: [glTF](reference/gltf/part.ts) · [USD](reference/usd/part.md)
 
 ### profiles <a name="profile-contract"></a>
 
@@ -58,7 +56,7 @@ path to generate geometry.
 </picture>
 </div>
 
-[Provisional matching-end recovery](reference/profile.ts) · [glTF profile preflight](reference/gltf/profile.ts)
+[Provisional matching-end recovery](reference/profile.ts) · [glTF profile preflight](reference/gltf/profile.ts) · [USD section reader](reference/usd/section.py) ([example](assets/usd-section/PROVENANCE.md))
 
 ### shared conventions <a name="asset-conventions"></a>
 
@@ -69,6 +67,8 @@ path to generate geometry.
 ## recipe contract <a name="construction-contract"></a>
 
 <span id="construction-contract--placements"></span>A recipe places parts or sweeps profiles along a path. Contributors can share an asset with or without a recipe. Other tools can read the exported geometry without running the recipe or supporting its [operations](#placement-reference).
+
+The TypeScript examples share a 5 m `path`. To place ties, supply a `tie` loaded from glTF.
 
 Place a tie 2 m from the start of the path. [`sampleFrames`](#placement-reference--sampleframes) gives a position and orientation there; [`instance`](#placement-reference--instance) places the tie in that frame.
 
@@ -107,7 +107,7 @@ const ties = repeat(tie, {
 
 ### sweep a rail <a name="construction-contract--sweep-a-rail"></a>
 
-Sample the one-tie path at its stations through `trackEnd`. Offset the frames sideways in local X, then [`sweep`](#placement-reference--sweep) the profile. Use `metal` for the rail walls and end caps. The faint line is the path centerline.
+The rail follows the path 0.60 m to its left. Sample the path at its stations up to the chosen end (`trackEnd`). The TypeScript helper [`offsetFrames`](reference/geometry.ts) shifts those frames sideways without turning them; it is not part of the recipe API. [`sweep`](#placement-reference--sweep) takes a decoded cross-section (`profile`) and a glTF material (`metal`) for the walls and end caps. The faint line is the path centerline.
 
 ```ts
 const trackEnd = 5.00;
@@ -175,7 +175,7 @@ const track = join([leftRail, rightRail, ties]);
 
 ### leave a gap between ties <a name="construction-contract--leave-a-gap-between-ties"></a>
 
-On the 5 m curve, set an `excluded` span from 1.1 m to `gapEnd`.
+In the joined recipe, replace the `ties` block with this one. Set an `excluded` span from 1.1 m to `gapEnd`.
 
 ```ts
 const gapEnd = 2.2;

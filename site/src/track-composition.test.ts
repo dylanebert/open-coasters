@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { offsetFrames, rotate, sampleFrames } from '../../reference/geometry';
-import { join } from '../../reference/gltf/placement';
+import { instance, join } from '../../reference/gltf/placement';
 import { resolvedNative, snapshotBytes, type Construction } from '../../reference/gltf/native';
 import { repeat } from '../../reference/gltf/repeat';
 import { sweep } from '../../reference/gltf/sweep';
@@ -80,11 +80,11 @@ function checkEnds(track: Construction, sides: number[], end: number) {
 test('the displayed defaults agree with captured recipes, native rail ends and banked tie poses', async () => {
   const guide = await Bun.file(new URL('../../spec.md', import.meta.url)).text();
   const inputs = await loadTrackInputs();
-  const bindings = { ...inputs, repeat, sweep, sampleFrames, offsetFrames, join };
+  const bindings = { ...inputs, instance, repeat, sweep, sampleFrames, offsetFrames, join };
   const recipes = guide.split('\n## recipe contract ')[1]!.split('\n## recipe API ')[0]!;
-  const snippets = [...recipes.matchAll(/```ts\n([\s\S]*?)```/g)].slice(1).map(m => m[1]!);
-  const [repeatCode, sweepCode, joinedCode, gapCode] = snippets;
-  expect(snippets).toHaveLength(4);
+  const snippets = [...recipes.matchAll(/```ts\n([\s\S]*?)```/g)].map(m => m[1]!);
+  const [oneTieCode, repeatCode, sweepCode, joinedCode, gapCode] = snippets;
+  expect(snippets).toHaveLength(5);
   expect(repeatCode).toStartWith(`const spacing = ${defaultSpacing.toFixed(1)};\n`);
   expect(sweepCode).toStartWith(`const trackEnd = ${defaultTrackEnd.toFixed(2)};\n`);
   expect(joinedCode).toStartWith(`const spacing = ${defaultSpacing.toFixed(1)};\nconst trackEnd = ${defaultTrackEnd.toFixed(2)};\n`);
@@ -93,6 +93,7 @@ test('the displayed defaults agree with captured recipes, native rail ends and b
   const gapTrack = joinedCode!.replace(/const ties = repeat\([\s\S]*?\n\}\);\n/, gapCode!);
   const [ties, rail, track, gap] = [run(repeatCode!, 'ties'), run(sweepCode!, 'rail'), run(joinedCode!, 'track'), run(gapTrack, 'track')];
   for (const [name, shown, captured] of [
+    ['one tie', run(oneTieCode!, 'result'), tieAt(inputs.tie, 2).construction],
     ['repeat', ties, repeatedTies(inputs)], ['single rail', rail, firstRail(inputs).rail],
     ['joined', track, joinedTrack(inputs)], ['gap', gap, joinedTrack(inputs, undefined, undefined, tieGap())],
   ] as const) expect(resolvedNative(shown), `${name} snippet and capture recipe disagree`).toEqual(resolvedNative(captured));

@@ -16,7 +16,7 @@ export async function loadTrackInputs() {
       baseColorFactor: linearRgba(wallColors.light), metallicFactor: 0, roughnessFactor: 0.8,
     },
   };
-  const metal = { material: 0, snapshot: nativeSnapshot(doc, doc.buffers.map((_, i) => snapshotBytes(source, i))) };
+  const metal = { material: 0, snapshot: nativeSnapshot(doc, doc.buffers.map((_: unknown, i: number) => snapshotBytes(source, i))) };
   return { tie, path, profile, metal };
 }
 
