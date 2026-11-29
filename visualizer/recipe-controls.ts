@@ -1,3 +1,5 @@
+import { recipeClient } from './recipe-client';
+
 const gpu = navigator.gpu;
 if (gpu) {
   const viewport = new IntersectionObserver(entries => {
@@ -13,6 +15,7 @@ if (gpu) {
 
 type Renderer = typeof import('./recipe-figure.svelte');
 let renderer: Promise<Renderer> | undefined;
+let connect: ReturnType<typeof recipeClient> | undefined;
 
 const root = document.documentElement;
 const scheme = matchMedia('(prefers-color-scheme: dark)');
@@ -30,7 +33,8 @@ async function activate(figure: HTMLElement, gpu: GPU) {
   layer.hidden = true;
   layer.setAttribute('aria-hidden', 'true');
   const alt = still.alt;
-  let scene: Awaited<ReturnType<Renderer['openFigure']>> | undefined;
+  let scene: ReturnType<ReturnType<typeof recipeClient>> | undefined;
+  let view: ReturnType<Renderer['mountFigure']> | undefined;
   let stopped = false, busy = false, revision = 0, scheduled = 0;
   let timeout = window.setTimeout(fail, 8000);
   const observer = new MutationObserver(request);
@@ -51,6 +55,7 @@ async function activate(figure: HTMLElement, gpu: GPU) {
     });
     observer.disconnect();
     scheme.removeEventListener('change', request);
+    view?.dispose();
     scene?.dispose();
   }
 
@@ -72,10 +77,9 @@ async function activate(figure: HTMLElement, gpu: GPU) {
     const palette = theme();
     timeout = window.setTimeout(fail, 8000);
     try {
-      const present = await scene!.prepare(inputs, palette);
-      // Geometry, annotations and literals belong to the same validated frame.
-      if (!stopped && revision === revisionAtStart) {
-        present();
+      await scene!.draw(revisionAtStart, inputs, palette, () => !stopped && revision === revisionAtStart, (image, geometry) => {
+        // Pixels, annotations and literals commit synchronously after the final revision check.
+        view!.present(image, palette, geometry);
         controls.forEach((control, i) => {
           const digits = control.defaultValue.split('.')[1]?.length;
           literals[i]!.textContent = digits === undefined ? String(values[i]) : values[i]!.toFixed(digits);
@@ -84,7 +88,7 @@ async function activate(figure: HTMLElement, gpu: GPU) {
         if (inputs.distance !== undefined) still.alt = alt.replace('at 2 m', `at ${inputs.distance} m`);
         still.style.opacity = '0';
         layer.hidden = false;
-      }
+      });
     } catch {
       if (revision === revisionAtStart) fail();
     } finally {
@@ -95,15 +99,15 @@ async function activate(figure: HTMLElement, gpu: GPU) {
   }
 
   try {
-    // Each scene owns its device; a GPUAdapter can only create one device.
-    const adapter = await gpu.requestAdapter();
-    if (!adapter || stopped) { fail(); return; }
-    const ready = await (renderer ??= import('./recipe-figure.svelte'));
-    if (stopped) return;
+    // The Window adapter check keeps fallback visits from fetching live code.
+    if (!await gpu.requestAdapter() || stopped) { fail(); return; }
+    const panel = figure.dataset.recipe!;
+    connect ??= recipeClient(new Worker(`${import.meta.env.BASE_URL}recipe-worker.js`, { type: 'module' }));
+    scene = connect(panel, fail);
     picture.append(layer);
-    const opened = await ready.openFigure(figure.dataset.recipe!, layer, adapter, fail);
-    if (stopped) { opened.dispose(); return; }
-    scene = opened;
+    const [ready] = await Promise.all([renderer ??= import('./recipe-figure.svelte'), scene.ready]);
+    if (stopped) return;
+    view = ready.mountFigure(panel, layer);
     clearTimeout(timeout);
     for (const control of controls) control.addEventListener('input', request);
     observer.observe(root, { attributeFilter: ['data-theme'] });

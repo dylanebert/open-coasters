@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 
 export async function launchNative() {
-  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, ignoreDefaultArgs: ['--enable-unsafe-swiftshader'], args: [
-    '--enable-unsafe-webgpu', '--ignore-gpu-blocklist', '--use-gl=angle', '--use-angle=vulkan', '--enable-features=Vulkan', '--disable-vulkan-surface',
+  const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH, ignoreDefaultArgs: ['--enable-unsafe-swiftshader'], args: [
+    '--ozone-platform=headless', '--enable-unsafe-webgpu', '--ignore-gpu-blocklist', '--use-gl=angle', '--use-angle=vulkan', '--enable-features=Vulkan', '--disable-vulkan-surface',
   ] });
   const session = await browser.newBrowserCDPSession();
   const { gpu } = await session.send('SystemInfo.getInfo');

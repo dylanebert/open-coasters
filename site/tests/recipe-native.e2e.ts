@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { expect, test, type Locator } from '@playwright/test';
 import sharp from 'sharp';
 import { launchNative, nativeAdapter } from '../../visualizer/native-browser.mjs';
@@ -50,8 +51,9 @@ const set = (slider: Locator, ...values: string[]) => slider.evaluate((el: HTMLI
 // exports as well as pixels so a briefly presented obsolete frame cannot pass.
 function installFrameGate() {
   const targets = new WeakMap<GPUCanvasContext, GPUDevice>();
-  const gate = Object.assign(window, { recipeGate: {
+  const gate = Object.assign(globalThis, { recipeGate: {
     armed: true, release: null as (() => void) | null, device: null as GPUDevice | null, exports: 0,
+    heldDevices: [] as GPUDevice[],
   } }).recipeGate;
   const configure = GPUCanvasContext.prototype.configure;
   GPUCanvasContext.prototype.configure = function (config) {
@@ -64,6 +66,7 @@ function installFrameGate() {
     if (gate.armed && this.canvas instanceof OffscreenCanvas) {
       gate.armed = false;
       gate.device = device;
+      gate.heldDevices.push(device);
       const queue = device.queue;
       const done = queue.onSubmittedWorkDone;
       queue.onSubmittedWorkDone = async () => {
@@ -82,9 +85,7 @@ function installFrameGate() {
 }
 
 declare global {
-  interface Window {
-    recipeGate: { armed: boolean; release: (() => void) | null; device: GPUDevice | null; exports: number };
-  }
+  var recipeGate: { armed: boolean; release: (() => void) | null; device: GPUDevice | null; exports: number; heldDevices: GPUDevice[] };
 }
 
 test('native WebGPU edits every recipe in the standard built guide', async ({ baseURL }, info) => {
@@ -98,7 +99,11 @@ test('native WebGPU edits every recipe in the standard built guide', async ({ ba
       const images = new Set<string>();
       page.on('pageerror', error => errors.push(error.message));
       page.on('request', request => { if (request.resourceType() === 'image') images.add(request.url()); });
-      await page.addInitScript(installFrameGate);
+      // Instrument the built entry in its rendering realm, without a product hook.
+      await page.route('**/recipe-worker.js', async route => {
+        const response = await route.fetch();
+        await route.fulfill({ response, body: `(${installFrameGate.toString()})();\n${await response.text()}` });
+      });
       const response = await page.goto(`${baseURL}/open-coasters/`);
       expect(response?.ok()).toBe(true);
       console.log(await nativeAdapter(page));
@@ -107,14 +112,23 @@ test('native WebGPU edits every recipe in the standard built guide', async ({ ba
 
       const one = panel('one-tie');
       await code(one).scrollIntoViewIfNeeded();
-      await page.waitForFunction(() => !!window.recipeGate.release);
+      const worker = page.workers()[0] ?? await page.waitForEvent('worker');
+      const waitHeld = () => expect.poll(() => worker.evaluate(() => !!globalThis.recipeGate?.release), { timeout: 8000 }).toBe(true);
+      const release = () => worker.evaluate(() => globalThis.recipeGate.release!());
+      const arm = () => worker.evaluate(() => {
+        const gate = globalThis.recipeGate;
+        gate.release = null;
+        gate.armed = true;
+        return gate.exports;
+      });
+      await waitHeld();
       await expect(sliders(one)).toHaveCount(0);
       await expect(literals(one)).toHaveText('2');
       await expect(one.locator('img')).toHaveCSS('opacity', '1');
       if (width === 390) await page.evaluate(() => document.fonts.ready.then(() => undefined));
       const pendingLayout = width === 390 ? await oneTieLayout(one) : undefined;
       (await paint(one, shot('pending')))(264, 205, tie);
-      await page.evaluate(() => window.recipeGate.release!());
+      await release();
       await ready(one, ['2']);
       (await paint(one))(264, 205, tie);
       await expect(literals(one)).toHaveCSS('color', theme === 'light' ? 'rgb(150, 91, 50)' : 'rgb(212, 149, 96)');
@@ -139,6 +153,24 @@ test('native WebGPU edits every recipe in the standard built guide', async ({ ba
       expect(ends).toEqual([[343, 22], [275, 29], [271, 14]]);
 
       const repeat = panel('repeated-ties');
+      if (width === 1280) {
+        await expect(repeat.locator('.recipe-live')).toHaveCount(0);
+        await arm();
+        await code(repeat).scrollIntoViewIfNeeded();
+        await waitHeld();
+        await expect(repeat.locator('.recipe-live')).toHaveCount(1);
+        await expect(repeat.locator('.recipe-live')).toBeHidden();
+        await expect(repeat.locator('img')).toHaveCSS('opacity', '1');
+        // Put the edited tie and the top of the pending still in the same viewport.
+        await one.locator('picture').evaluate(el => window.scrollBy(0, Math.min(0, el.getBoundingClientRect().top + 24)));
+        await expect(one.locator('.recipe-live canvas')).toBeInViewport();
+        await expect(repeat.locator('img')).toBeInViewport();
+        await page.screenshot({ path: shot('both-while-repeat-held') });
+        (await paint(repeat, shot('repeat-pending')))(238, 271, tie);
+        await expect(one.locator('.recipe-live canvas')).toBeVisible();
+        expect(await one.locator('picture').screenshot({ path: shot('earlier-during-repeat') })).toEqual(await readFile(shot('distance')));
+        await release();
+      }
       await ready(repeat, ['0.6']);
       (await paint(repeat))(238, 271, tie);
       await sliders(repeat).press('End');
@@ -185,20 +217,16 @@ test('native WebGPU edits every recipe in the standard built guide', async ({ ba
       const min = await paint(gap);
       min(260, 241, tie);
       min(289, 178, tie);
-      const before = await page.evaluate(() => {
-        const gate = window.recipeGate;
-        gate.release = null;
-        gate.armed = true;
-        return gate.exports;
-      });
+      const before = await arm();
       await set(sliders(gap), '2.4');
-      await page.waitForFunction(() => !!window.recipeGate.release);
+      await waitHeld();
       await set(sliders(gap), '1.3', '2.8', '3.6');
       await expect(literals(gap)).toHaveText('1.2');
       (await paint(gap))(289, 178, tie);
-      await page.evaluate(() => window.recipeGate.release!());
+      await release();
       await expect(literals(gap)).toHaveText('3.6');
-      expect(await page.evaluate(() => window.recipeGate.exports)).toBe(before + 1);
+      expect(await worker.evaluate(() => globalThis.recipeGate.exports)).toBe(before + 1);
+      expect(await worker.evaluate(() => new Set(globalThis.recipeGate.heldDevices).size)).toBe(width === 1280 ? 3 : 2);
       const max = await paint(gap, shot('gap'));
       max(260, 241, tie, false);
       max(289, 178, tie, false);
@@ -215,7 +243,7 @@ test('native WebGPU edits every recipe in the standard built guide', async ({ ba
         return wall(nextTheme)([...data.subarray(p, p + 3)]);
       }).toBe(true);
       await expect(literals(gap)).toHaveText('3.6');
-      await page.evaluate(() => window.recipeGate.device!.destroy());
+      await worker.evaluate(() => globalThis.recipeGate.device!.destroy());
       await expect(gap.locator('.recipe-live')).toHaveCount(0);
       await expect(sliders(gap)).toHaveCount(0);
       await expect(literals(gap)).toHaveText('2.2');
@@ -229,6 +257,7 @@ test('native WebGPU edits every recipe in the standard built guide', async ({ ba
         new URL(node.getAttribute('src') ?? node.getAttribute('srcset')!, location.href).href));
       expect([...images].filter(url => !declared.includes(url))).toEqual([]);
       expect(errors).toEqual([]);
+      expect(page.workers()).toEqual([worker]);
       await page.close();
     }
   } finally { await browser.close(); }
