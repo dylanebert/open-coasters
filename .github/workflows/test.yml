@@ -29,7 +29,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.4
+          bun-version: 1.5.0
       - run: bun install --frozen-lockfile
       - run: bun check
       - run: bun run typecheck
@@ -46,7 +46,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.4
+          bun-version: 1.5.0
       - run: bun install --frozen-lockfile
       - run: bun test $(find ./src -name '*.node.ts' -print | sort)
 
@@ -63,7 +63,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.4
+          bun-version: 1.5.0
       - run: sudo apt-get update && sudo apt-get install -y mesa-vulkan-drivers
       - run: bun install --frozen-lockfile
       - name: Identify adapter (software qualification, not hardware evidence)
@@ -82,7 +82,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.4
+          bun-version: 1.5.0
       - run: bun install --frozen-lockfile
       - run: bunx playwright install --with-deps chromium
       - run: bunx playwright test

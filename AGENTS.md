@@ -10,7 +10,7 @@ From the repository root, `bun test ./reference` runs the part, profile recovery
 
 After installing `demo/` dependencies, typecheck the reference tests and the modules they import from the repository root: `bun check -p demo/tsconfig.json ./reference/gltf/part.test.ts ./reference/profile.test.ts ./reference/gltf/profile.test.ts`.
 
-From `demo/`, with Bun 1.4.4 or newer:
+From `demo/`, with Bun 1.5.0 or newer:
 
 ```sh
 bun install --frozen-lockfile

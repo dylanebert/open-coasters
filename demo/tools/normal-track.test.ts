@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { mkdirSync, mkdtempSync, readdirSync, rmSync, statSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, realpathSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,7 +11,8 @@ const invoke = (tmp: string, ...args: string[]) => Bun.spawnSync({
 });
 
 async function fixture(check: (tmp: string, input: string, parameters: any) => Promise<void>) {
-    const tmp = mkdtempSync(join(tmpdir(), 'normal-track-test-'));
+    // macOS links /var to /private/var, and a relative path out of the link misses its target.
+    const tmp = mkdtempSync(join(realpathSync(tmpdir()), 'normal-track-test-'));
     try {
         const sources = join(tmp, 'inputs');
         mkdirSync(sources);
