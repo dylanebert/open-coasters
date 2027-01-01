@@ -1,11 +1,13 @@
 import { expect } from 'bun:test';
-import type { Configuration, generate } from './track';
+import type { trackGeometry } from './modern-track';
+import type { Configuration } from './track';
 import loop from './loop-path.json';
 
 // This oracle knows no triangulation or vertex/index layout. Boundary cancellation
 // against the emitted walls checks every endpoint, including disconnected sections.
 export type P = number[];
 type T = P[];
+type Mesh = Awaited<ReturnType<ReturnType<typeof trackGeometry>>>;
 export const sub = (a:P,b:P)=>a.map((v,i)=>v-b[i]);
 export const cross = (a:P,b:P)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 export const dot = (a:P,b:P)=>a.reduce((s,v,i)=>s+v*b[i],0);
@@ -29,7 +31,7 @@ export function closure(triangles:T[], expectedLoops:number) {
   const vertices=new Set(triangles.flat().map(key));
   expect(vertices.size-edges.size+triangles.length).toBe(2*expectedLoops);
 }
-export function packed(mesh:ReturnType<typeof generate>, part:string) {
+export function packed(mesh:Mesh, part:string) {
   const p=mesh.parts.find(p=>p.name===part)!;
   return Array.from({length:(p.endIndex-p.index)/3},(_,t)=>Array.from(mesh.indices.slice(p.index+t*3,p.index+t*3+3)).map(i=>Array.from(mesh.vertices.slice(i*8,i*8+3))));
 }
@@ -56,7 +58,7 @@ export function intersectionArea(a:P[],b:P[]) {
   }
   return Math.abs(polygon.reduce((s,p,i)=>{const q=polygon[(i+1)%polygon.length];return s+p[0]*q[1]-p[1]*q[0];},0))/2;
 }
-export function caps(mesh:ReturnType<typeof generate>,part:string,kind:Configuration,count:number) {
+export function caps(mesh:Mesh,part:string,kind:Configuration,count:number) {
   const range=mesh.parts.find(p=>p.name===part)!;
   let total=0;
   for(const end of [0,1]) {

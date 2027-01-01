@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import { loadGltf, parseGltf, type GltfJson } from "@dylanebert/shallot/gltf";
-import { requireStaticInstance, staticInstanceSnapshot } from "./instance";
+import { requireStaticInstance } from "../../reference/gltf/part";
+import { staticInstanceSnapshot } from "./instance";
 const json = (await Bun.file(
     new URL("../public/assets/wheel-carrier.gltf", import.meta.url),
 ).json()) as GltfJson;
@@ -29,6 +30,31 @@ test("snapshot retains external and data buffer resolution through public decodi
         ),
     ).rejects.toThrow("animations unsupported");
 });
+
+for (const kind of ["external", "data"] as const)
+    test(`a redirected part is read once, with its ${kind} buffer resolved beside it`, async () => {
+        const reads: string[] = [];
+        const document = structuredClone(json);
+        if (kind === "data") document.buffers![0].uri = `data:application/octet-stream;base64,${Buffer.from(bin).toString("base64")}`;
+        const server = Bun.serve({
+            port: 0,
+            fetch(request) {
+                const { pathname } = new URL(request.url);
+                reads.push(pathname);
+                if (pathname === "/entry") return Response.redirect(new URL("/models/fixture.gltf", request.url));
+                if (pathname === "/models/fixture.gltf") return Response.json(document);
+                if (pathname === "/models/wheel-carrier.bin") return new Response(bin);
+                return new Response(null, { status: 404 });
+            },
+        });
+        try {
+            const scene = await loadGltf(await staticInstanceSnapshot(new URL("entry", server.url)));
+            expect(scene.instances).toHaveLength(4);
+            expect(reads).toEqual(["/entry", "/models/fixture.gltf", ...(kind === "external" ? ["/models/wheel-carrier.bin"] : [])]);
+        } finally {
+            await server.stop(true);
+        }
+    });
 
 test("explicit scene selection; authored origin, metric bounds and facing landmark", () => {
     requireStaticInstance(json);

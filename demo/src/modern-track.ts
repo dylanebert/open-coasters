@@ -1,15 +1,11 @@
 // App-local assembly of qualified, unscaled Modern contributions. No source style rules.
 import { loadProfile, type Profile } from './profile';
 import { sweepProfile } from './profile-sweep';
-import { generate, type Parameters } from './track';
+import type { Parameters } from './track';
 
-export function modernProfiles(assetUrl: (name: string) => URL) {
-  let cached: Promise<Profile[]> | undefined;
-  return () => cached ??= Promise.all(['ModernRail', 'ModernSpine_1', 'ModernSpine_2'].map(name => loadProfile(assetUrl(name))));
-}
-export function assembleModern(p: Parameters, profiles: Profile[]) {
+function assembleModern(p: Parameters, profiles: Profile[]) {
   const vertices: number[] = [], indices: number[] = [];
-  const parts: ReturnType<typeof generate>['parts'] = [];
+  const parts: { name: 'rails' | 'spine'; vertex: number; index: number; endVertex: number; endIndex: number }[] = [];
   for (const [name, sections] of [['rails', [profiles[0]]], ['spine', p.secondSpine ? profiles.slice(1) : [profiles[1]]]] as const) {
     const vertex = vertices.length / 8, index = indices.length;
     for (const profile of sections) {
@@ -25,7 +21,8 @@ export function assembleModern(p: Parameters, profiles: Profile[]) {
   return { vertices: new Float32Array(vertices), indices: new Uint32Array(indices), parts };
 }
 export function trackGeometry(assetUrl: (name: string) => URL) {
-  const profiles = modernProfiles(assetUrl);
-  return async (p: Parameters) => p.fixed ? assembleModern(p, await profiles()) : generate(p);
+  let cached: Promise<Profile[]> | undefined;
+  const profiles = () => cached ??= Promise.all(['ModernRail', 'ModernSpine_1', 'ModernSpine_2'].map(name => loadProfile(assetUrl(name))));
+  return async (p: Parameters) => assembleModern(p, await profiles());
 }
 export const modernTies = (p: Parameters) => p.secondSpine ? ['ModernTie_Med', 'ModernTie_Dense'] : ['ModernTie_Med'];

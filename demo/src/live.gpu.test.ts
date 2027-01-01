@@ -3,11 +3,9 @@ import { Materials, Meshes, MeshInstance } from "@dylanebert/shallot";
 import { Orbit } from "@dylanebert/shallot/extras";
 import { openGpuApp } from "@dylanebert/shallot/testing/gpu";
 import { TIMEOUT } from "@dylanebert/shallot/testing";
-import { attachTexture, captureTexture } from "@dylanebert/shallot/rendering";
+import { attachTexture } from "@dylanebert/shallot/rendering";
 import { liveScene, type Selection } from "./live";
-import { Scene, createScene } from "./scene";
-import { assemblyDefaults } from './assembly';
-import { defaults } from "./track";
+import { Scene } from "./scene";
 import { readMesh } from './gpu-probe';
 import { effective, initialConfiguration, selectExample } from './configuration';
 const url = (name: string) =>
@@ -15,17 +13,10 @@ const url = (name: string) =>
 const selection: Selection = effective(initialConfiguration);
 const resourceScene=liveScene(selection,url);
 let resourceApp:Awaited<ReturnType<typeof openGpuApp>>;
-const sourceApps=new Map<string,Awaited<ReturnType<typeof openGpuApp>>[]>();
-const opened:Awaited<ReturnType<typeof openGpuApp>>[]=[];
 beforeAll(async()=>{
-  resourceApp=await openGpuApp({plugins:[resourceScene.plugin]});opened.push(resourceApp);
-  for(const asset of ['wheel-carrier','blitz-tie'] as const) {
-    const live=liveScene({...selection,example:undefined,isolated:true,asset},url),apps=[];
-    for(const plugin of [createScene(url(asset)),live.plugin]){const app=await openGpuApp({plugins:[plugin]});apps.push(app);opened.push(app);}
-    sourceApps.set(asset,apps);
-  }
+  resourceApp=await openGpuApp({plugins:[resourceScene.plugin]});
 },TIMEOUT.startup);
-afterAll(()=>{for(const app of opened)app.dispose();});
+afterAll(()=>resourceApp?.dispose());
 
 test(
   "live scene bounds GPU bytes, entities and registrations through repeated parameter/component/example changes",
@@ -122,28 +113,3 @@ test(
   // Repeated construction witnesses establish a warm resident bound, not a required replacement policy.
   TIMEOUT.gpu * 4,
 );
-
-for (const asset of ["wheel-carrier", "blitz-tie"] as const)
-  test(
-    `live isolated ${asset} matches the independent static witness pixels`,
-    async () => {
-      const apps=sourceApps.get(asset)!;
-      try {
-        const images = [];
-        for (const app of apps) {
-          const w = app.world,
-            refs = w.resource(Scene);
-          // Grid intensity is intentionally quieter in the tool. Compare subject pixels without it.
-          w.destroy(refs.grid);
-          attachTexture(w, refs.camera, { width: 256, height: 192 });
-          w.step(0);
-          images.push((await captureTexture(w, refs.camera)).rgba);
-          await w.frameFence;
-        }
-        expect(images[1]).toEqual(images[0]);
-      } finally {
-        for (const app of apps) app.dispose();
-      }
-    },
-    TIMEOUT.gpu,
-  );

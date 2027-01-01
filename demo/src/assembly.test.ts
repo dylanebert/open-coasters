@@ -1,5 +1,7 @@
 import { expect, test } from 'bun:test';
-import { assemblyDefaults, resolveAssembly, assemblyRails } from './assembly';
+import { assemblyDefaults, packRails, resolveAssembly, railAppearance } from './assembly';
+import { sweep } from '../../reference/gltf/sweep';
+import { rotation } from './track';
 import { sampledSection } from './sampled-section';
 import { loadGltf, type GltfJson } from '@dylanebert/shallot/gltf';
 import { staticInstanceSnapshot } from './instance';
@@ -8,6 +10,9 @@ const root = new URL('../public/assets/', import.meta.url);
 const json: GltfJson = await Bun.file(new URL('assembly-section.gltf', root)).json();
 const buffer = await Bun.file(new URL('assembly-section.bin', root)).arrayBuffer();
 const section = sampledSection(json, [buffer]);
+const assemblyRails = (rails: ReturnType<typeof resolveAssembly>['railFrames']) => packRails({
+  placements: rails.flatMap(r => sweep(section, r.map(f => ({translation:f.p,rotation:rotation(f)})), railAppearance).placements),
+}, rails[0].map(f => f.s), section.length);
 
 test('declared static components retain independently authored source bounds and native appearance', async () => {
   for (const [name, low, high, color, metal, rough] of [
@@ -71,7 +76,7 @@ test('straight rigid rail/tie placements have independently known coordinates an
   expect(a.railFrames.map(r => [r[0].p,r.at(-1)!.p])).toEqual([[[-.7,1.5,6],[-.7,1.5,-6]],[[.7,1.5,6],[.7,1.5,-6]]]);
   expect(a.ties.map(p => p.translation)).toEqual(Array.from({length:8},(_,i) => [0,1.5,6-1.5*i]));
   expect(a.ties.every(p => p.rotation.every((v,i) => Math.abs(v-[0,0,0,1][i])<1e-10))).toBe(true);
-  const m = assemblyRails(section,a.railFrames);
+  const m = assemblyRails(a.railFrames);
   const xyz = [0,1,2].map(axis => Array.from(m.vertices).filter((_,i) => i%8===axis));
   xyz.forEach((v,i) => { expect(Math.min(...v)).toBeCloseTo([-.76,1.44,-6][i],6); expect(Math.max(...v)).toBeCloseTo([.76,1.56,6][i],6); });
   // Two rails, 96 longitudinal spans, 16 sides, two triangles; 14 triangles/cap.
@@ -103,7 +108,7 @@ test('banked curve midpoint and endpoints are independent analytic expectations'
   // At midpoint: 180 degree yaw after the original bank.
   a.ties[6].rotation.forEach((v,k) => expect(v).toBeCloseTo([Math.sin(Math.PI/12),-Math.cos(Math.PI/12),0,0][k],7));
   // Every emitted station retains the source radius, including banked offsets.
-  const m = assemblyRails(section,a.railFrames);
+  const m = assemblyRails(a.railFrames);
   for (const i of [0,48,95]) for (const rail of [0,1]) {
     const base = (rail*(96*16*6+84)+i*16*6)*8;
     const p = a.railFrames[rail][i].p;

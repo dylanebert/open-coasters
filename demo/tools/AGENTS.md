@@ -16,7 +16,7 @@ The final record is a physical partial step at the terminal forward-Y root, not 
 
 Source and demo frames both use −Z forward. Place the recorded loop with the rigid world transform only; do not flip its local axes. Nonplanar sweep quads need per-triangle geometric normals.
 
-Requalify record, interpolation, profile or supported-control changes with the independent force checks in `demo/src/loop.test.ts` and emitted-envelope/local-piece checks in `demo/src/loop.node.ts`. Tube containment alone does not establish local mesh separation. The `track.generate` witness certificate does not qualify live NormalTrack, Blitz or Modern geometry.
+Requalify record, interpolation or profile changes with the independent force checks in `demo/src/loop.test.ts`. No check establishes that the swept mesh stays clear of itself.
 
 ## Shaping verification
 

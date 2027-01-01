@@ -47,7 +47,7 @@ type State={
 };
 export const Live:Resource<State>={create:()=>({assets:new Map(),roles:new Map()} as State)};
 const kinds=['straight','curve','loop'] as const;
-const variantKey=(p:Parameters)=>`${p.configuration}:${!!p.fixed}:${!!p.secondSpine}`;
+const variantKey=(p:Parameters)=>`${p.configuration}:${!!p.secondSpine}`;
 function include(bounds:Bounds,p:readonly number[]) {
   for(let a=0;a<3;a++){bounds.low[a]=Math.min(bounds.low[a],p[a]);bounds.high[a]=Math.max(bounds.high[a],p[a]);}
 }
@@ -216,7 +216,7 @@ export function liveScene(initial:Selection,assetUrl:(name:string)=>URL,aspect=(
   const plugin:Plugin={name:'LiveScene',dependencies:[OrbitPlugin,GridPlugin,replay?TrackDeformationPlugin:RailGpuPlugin],async initialize(w){
     world=w;const s=w.resource(Live);
     Object.assign(s,{assets:new Map(),paints:{},roles:new Map(),tracks:new Map(),trackEntities:[],paths:[],frames:[]});
-    initializeView(w,initial.isolated?undefined:initial.parameters);
+    initializeView(w);
     w.storage(Grid).opacity.set(w.resource(Scene).grid,.12);
     for(const part of ['rails','ties','spine'] as const)s.paints[part]=w.resource(Materials).add(StandardMaterial({baseColor:linearColor((initial.paint??defaultPaint)[part]),metallic:.4,perceptualRoughness:.35}));
     s.paint={...(initial.paint??defaultPaint)};
@@ -248,7 +248,7 @@ export function liveScene(initial:Selection,assetUrl:(name:string)=>URL,aspect=(
     initializeRailGeometry(w,s.frames,s.section,s.paths.map(p=>p.distances.map(distance=>forceColor(normalForce(distance)))));
     const geometryFor=trackGeometry(assetUrl);
     for(const configuration of kinds)for(const secondSpine of [false,true]) {
-      const p={...initial.parameters,configuration,fixed:true,secondSpine},mesh=await geometryFor(p);
+      const p={...initial.parameters,configuration,secondSpine},mesh=await geometryFor(p);
       const parts=mesh.parts.filter(part=>part.index!==part.endIndex).map(part=>{
         const shared=secondSpine&&part.name==='rails'?s.tracks.get(variantKey({...p,secondSpine:false}))!.parts.find(p=>p.name==='rails')!.mesh:undefined;
         return {name:part.name,mesh:shared??w.resource(Meshes).add({name:`Track ${part.name}`,vertices:mesh.vertices.subarray(part.vertex*8,part.endVertex*8),indices:mesh.indices.slice(part.index,part.endIndex).map(i=>i-part.vertex)})};

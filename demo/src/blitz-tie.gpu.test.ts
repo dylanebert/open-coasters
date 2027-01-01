@@ -1,11 +1,14 @@
 import { expect, test } from "bun:test";
 import { parseGltf, type GltfJson } from "@dylanebert/shallot/gltf";
-import { placements, requireStaticInstance } from "./instance";
+import { requireStaticInstance } from "../../reference/gltf/part";
+import { placements } from "./instance";
 import { MeshPlugin, Transform } from "@dylanebert/shallot";
 import { loadGltf, loadGltfScene, spawnGltfScene } from "@dylanebert/shallot/gltf";
 import { openGpuApp } from "@dylanebert/shallot/testing/gpu";
 import { TIMEOUT } from "@dylanebert/shallot/testing";
-import { createScene, Scene } from "./scene";
+import { Scene } from "./scene";
+import { liveScene } from "./live";
+import { effective, initialConfiguration } from "./configuration";
 
 const tieJson = await Bun.file(new URL("../public/assets/blitz-tie.gltf", import.meta.url)).json() as GltfJson;
 const bin = await Bun.file(new URL("../public/assets/blitz-tie.bin", import.meta.url)).arrayBuffer();
@@ -47,7 +50,7 @@ for (const corruption of ["origin", "unit", "orientation"])
 test("Shallot loads selectable tie and both rigid placements match raw source", async () => {
     const url = new URL("../public/assets/blitz-tie.gltf", import.meta.url);
     const decoded = await loadGltf(url);
-    const app = await openGpuApp({ plugins: [createScene(url), {
+    const app = await openGpuApp({ plugins: [liveScene({...effective(initialConfiguration),example:undefined,isolated:true,asset:'blitz-tie'},name=>new URL(`../public/assets/${name}.gltf`,import.meta.url)).plugin, {
         name: "TieLandmarks", dependencies: [MeshPlugin],
         async initialize(w) {
             const asset = await loadGltfScene(w, url);

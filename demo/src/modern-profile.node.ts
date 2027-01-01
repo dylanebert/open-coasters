@@ -3,7 +3,7 @@ import { TIMEOUT } from "@dylanebert/shallot/testing";
 setDefaultTimeout(TIMEOUT.node);
 import { loadProfile, type Profile } from "./profile";
 import { parseGltf, type GltfJson } from "@dylanebert/shallot/gltf";
-import { requireStaticInstance } from "./instance";
+import { requireStaticInstance } from "../../reference/gltf/part";
 import { sweepProfile } from "./profile-sweep";
 
 const names = ["ModernRail", "ModernSpine_1", "ModernSpine_2"];

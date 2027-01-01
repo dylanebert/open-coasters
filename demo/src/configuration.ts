@@ -36,7 +36,6 @@ export const initialConfiguration: Configuration = {
     witness: { asset: 'wheel-carrier' },
   },
 };
-export function selectedExample(c: Configuration): Example { return c.selected; }
 export function selectExample(c: Configuration, value: string): Configuration {
   if (value === 'assembly') value = 'ties';
   return value === 'witness' || exampleOptions.some(([key]) => key === value)
@@ -79,7 +78,7 @@ export function linearColor(hex: string): [number, number, number, number] {
 }
 export function effective(c: Configuration): Selection & { paint: Paint } {
   const { selected, values: v } = c;
-  const parameters = { ...defaults, fixed: true, configuration: selected === 'track' ? v.track.path : 'straight' as const, secondSpine: selected === 'track' && v.track.secondSpine, separation: 1.2, width: .533333, depth: .533333 };
+  const parameters = { ...defaults, configuration: selected === 'track' ? v.track.path : 'straight' as const, secondSpine: selected === 'track' && v.track.secondSpine };
   const base = { parameters, paint: defaultPaint, asset: v.witness.asset, isolated: selected === 'witness' };
   if (selected === 'witness' || selected === 'track') return { ...base, example: 'track' };
   const assembly = { ...assemblyDefaults };

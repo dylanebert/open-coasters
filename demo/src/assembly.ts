@@ -2,11 +2,8 @@ import { frame as analyticFrame, length, rotation, placeLoopPosition, type Vec }
 import recorded from './loop-path.json';
 import { offsetFrames, sampleFrames, path, rotate, type Path, type Frame } from '../../reference/geometry';
 import { repeatFrames } from '../../reference/repeat';
-import { sweep } from '../../reference/gltf/sweep';
 import { snapshotBytes, type Construction } from '../../reference/gltf/native';
-import { railAppearance } from './rail-material';
 export { railAppearance } from './rail-material';
-import type { ConvexSection } from './sampled-section';
 
 export const assemblyDefaults = { path: 'curve' as 'straight' | 'curve' | 'loop', separation: 1.2, spacing: .65, tie: 'assembly-tie-bar' as 'assembly-tie-bar' | 'assembly-tie-fork', witness: 'normal' as 'normal' | 'station' | 'supports' };
 export const straightDistanceRange = { min: 0, max: 12 };
@@ -74,9 +71,4 @@ export function packRails(construction: Construction, stations: readonly number[
     }
   }
   return {name:'Circular rails',vertices:new Float32Array(vertices),indices:new Uint32Array(indices),...(appearance?{color:new Float32Array(color)}:{})};
-}
-/** Native reference for assembly geometry fixtures; live rails emit on GPU. */
-export function assemblyRails(section: ConvexSection, rails: ReturnType<typeof resolveAssembly>['railFrames'], appearance?: (station:number)=>readonly number[]) {
-  const placements=rails.flatMap(r=>sweep(section,r.map(f=>({translation:f.p,rotation:rotation(f)})),railAppearance).placements);
-  return packRails({placements},rails[0].map(f=>f.s),section.length,appearance);
 }

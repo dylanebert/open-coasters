@@ -1,8 +1,5 @@
 import { assemblyDefaults } from './assembly';
 import type { Selection } from './live';
-export function geometryKey(s: Selection): string {
-  return JSON.stringify([s.parameters,s.isolated,s.asset,s.example,s.subject,s.assembly,s.appearance]);
-}
 /** Reframe only on subject changes; ordinary edits retain orbit and camera entity. */
 export function changesSubject(previous: Selection | undefined, next: Selection): boolean {
   if (!previous) return true;

@@ -1,11 +1,12 @@
 import { expect, test } from 'bun:test';
-import { defaults, generate } from './track';
+import { trackGeometry } from './modern-track';
+import { defaults } from './track';
 import { sweepProfile } from './profile-sweep';
 import type { Profile } from './profile';
 import { caps, closure, cross, dot, intersectionArea, packed, sub, type P } from './endcaps-oracle';
 
-test('oracle mutations: missing, reversed, duplicate, internal faces, displaced boundary and wrong normals',()=>{
-  const mesh=generate({...defaults,configuration:'straight'});
+test('oracle mutations: missing, reversed, duplicate, internal faces, displaced boundary and wrong normals',async()=>{
+  const mesh=await trackGeometry(name=>new URL(`../public/assets/${name}.gltf`,import.meta.url))({...defaults,configuration:'straight'});
   const triangles=packed(mesh,'spine');
   expect(()=>closure(triangles.slice(1),1)).toThrow();
   const reversed=structuredClone(triangles); reversed[0].reverse();
@@ -17,7 +18,8 @@ test('oracle mutations: missing, reversed, duplicate, internal faces, displaced 
   expect(()=>closure([...triangles,...internal],1)).toThrow();
   const bad=structuredClone(mesh),part=bad.parts.find(p=>p.name==='spine')!;
   const last=bad.indices[part.endIndex-1]; bad.vertices[last*8+6]*=-1;
-  expect(()=>caps(bad,'spine','straight',2)).toThrow();
+  caps(mesh,'spine','straight',22);
+  expect(()=>caps(bad,'spine','straight',22)).toThrow();
 });
 test('coverage oracle rejects overlap plus gap despite conserved area and no duplicate triangles',()=>{
   const a=[[0,0],[1,0],[.5,1]],b=[[0,0],[1,0],[1,1]];
@@ -63,15 +65,4 @@ test('Modern banked sweep transports the authored basis and winds outward',()=>{
   mesh.normals[0].forEach((v,k)=>expect(v).toBeCloseTo((.2*right[k]-up[k])/Math.hypot(.2,1),8));
   const [a,b,c]=mesh.indices.slice(0,3).map(i=>mesh.positions[i]);
   expect(dot(cross(sub(b,a),sub(c,a)),up)).toBeLessThan(-.01);
-});
-
-test('procedural straight starts at +Z with an outward rail wall and yoke extension cap',()=>{
-  const mesh=generate({...defaults,configuration:'straight'});
-  const p=(i:number)=>Array.from(mesh.vertices.slice(i*8,i*8+3));
-  const [a,b,c]=Array.from(mesh.indices.slice(0,3),p);
-  expect(a[2]).toBe(6);
-  expect(cross(sub(b,a),sub(c,a))[0]).toBeGreaterThan(.001);
-  const [d,e,f]=Array.from(mesh.indices.slice(mesh.parts[2].index,mesh.parts[2].index+3),p);
-  for(const v of [d,e,f]) expect(v[2]).toBeCloseTo(6.055,6);
-  expect(cross(sub(e,d),sub(f,d))[2]).toBeGreaterThan(0);
 });

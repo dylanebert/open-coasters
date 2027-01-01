@@ -4,8 +4,10 @@ import { Grid } from "@dylanebert/shallot-grid";
 import { openGpuApp } from "@dylanebert/shallot/testing/gpu";
 import { TIMEOUT } from "@dylanebert/shallot/testing";
 import { attachTexture, captureTexture } from "@dylanebert/shallot/rendering";
-import { Scene, createScene } from "./scene";
-const scene = createScene(new URL("../public/assets/wheel-carrier.gltf", import.meta.url));
+import { Scene } from "./scene";
+import { liveScene } from "./live";
+import { effective, initialConfiguration } from "./configuration";
+const scene = liveScene({...effective(initialConfiguration),example:undefined,isolated:true,asset:'wheel-carrier'},name=>new URL(`../public/assets/${name}.gltf`,import.meta.url)).plugin;
 function different(a: Uint8ClampedArray, b: Uint8ClampedArray) {
     let n = 0;
     for (let i = 0; i < a.length; i += 4)
@@ -20,6 +22,8 @@ test(
             console.info("Dawn adapter", app.world.gpu.adapter);
             const w = app.world,
                 s = w.resource(Scene);
+            expect(s.instances.map((i) => i.length)).toEqual([4, 4]);
+            expect(w.storage(Grid).floor.get(s.grid)).toBe(1);
             attachTexture(w, s.camera, { width: 384, height: 288 });
             const frame = async () => {
                 w.step(0);

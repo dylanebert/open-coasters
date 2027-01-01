@@ -23,6 +23,9 @@ test('bounded static HTTP rejects encoded traversal, malformed escapes and symli
     expect(()=>boundedPath(root,'../harmless.txt')).toThrow();
     expect(()=>boundedPath(root,'escape.txt')).toThrow();
     expect(()=>boundedPath(root,'../new-output/file')).toThrow();
+    symlinkSync(resolve(dir,'absent.txt'),resolve(root,'dangling.txt'));
+    expect(()=>boundedPath(root,'dangling.txt')).toThrow();
+    expect(boundedPath(root,'new/file')).toBe(resolve(root,'new/file'));
   } finally {await server.stop(true);rmSync(dir,{recursive:true,force:true});}
 });
 

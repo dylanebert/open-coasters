@@ -61,7 +61,7 @@ test('arc, handed banked frames, tie stations and grid clearance across the repl
         expect(bottom, `${label} ${sectionAssets[j]} clearance`).toBeGreaterThan(0);
       });
     }
-    const placed = ties({...defaults, fixed:true}, at);
+    const placed = ties(defaults, at);
     expect(placed, `${name} tie count`).toHaveLength(20);
     placed.forEach((f,i) => {
       const label = `${name} ModernTie_Med ${i}`;

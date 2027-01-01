@@ -5,7 +5,7 @@ import { assemblyDefaults, assemblyPath, packRails, resolveAssembly } from './as
 import { contentValue, readNative, resolvedNative } from '../../reference/gltf/native';
 import { sampleFrames, path } from '../../reference/geometry';
 import { loadSampledSection } from './sampled-section';
-import { changesSubject, geometryKey } from './selection';
+import { changesSubject } from './selection';
 import { initialConfiguration, effective, history, preview, commit, undo, redo } from './configuration';
 import recorded from './loop-path.json';
 import { setPath, selectExample } from './configuration';
@@ -123,10 +123,8 @@ test('construction controls keep history and deterministic camera/replacement de
  expect(undo(h).present).toEqual(state);expect(redo(undo(h)).present).toEqual(next);
  const initial=effective(state), edited=effective(next);
  expect(changesSubject(undefined,initial)).toBe(true);expect(changesSubject(initial,edited)).toBe(false);
- expect(geometryKey(initial)).not.toBe(geometryKey(edited));
  for(const next of [{...a,path:'loop' as const},{...a,witness:'station' as const}]) expect(changesSubject(initial,{...initial,assembly:next})).toBe(true);
  expect(changesSubject(initial,{...initial,appearance:'normal-force'})).toBe(false);
- expect(geometryKey(initial)).toBe(geometryKey({...initial,paint:{rails:'#123456',ties:'#000000',spine:'#000000'}}));
 },TIMEOUT.cheap);
 
  for(const [post1,post2] of [[0,12],[12,0],[3.125,8.875],[4.25,4.25]]) test(`explicit support stations ${post1}, ${post2} are independent of tie repetition`,()=>{

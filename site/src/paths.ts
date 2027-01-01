@@ -1,4 +1,4 @@
-import { existsSync, realpathSync } from 'node:fs';
+import { existsSync, lstatSync, realpathSync } from 'node:fs';
 import { dirname, isAbsolute, relative, resolve } from 'node:path';
 
 export function boundedPath(root: string, path: string): string {
@@ -9,7 +9,8 @@ export function boundedPath(root: string, path: string): string {
   };
   if (!inside(resolve(root), target)) throw Error('Path escapes root');
   let existing = target;
-  while (!existsSync(existing)) existing = dirname(existing);
+  // A link to nothing is refused: writing through it would create its target.
+  while (!lstatSync(existing, { throwIfNoEntry: false })) existing = dirname(existing);
   let rootAncestor = resolve(root);
   while (!existsSync(rootAncestor)) rootAncestor = dirname(rootAncestor);
   const realRoot = resolve(realpathSync(rootAncestor), relative(rootAncestor, resolve(root)));

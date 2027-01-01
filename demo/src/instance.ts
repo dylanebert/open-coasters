@@ -1,4 +1,3 @@
-export { requireStaticInstance } from '../../reference/gltf/part';
 import { readNative, nativeURL } from '../../reference/gltf/native';
 
 /** Own dependent bytes too; neither the renderer nor graph can refetch live buffers. */

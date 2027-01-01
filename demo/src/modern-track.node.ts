@@ -68,7 +68,7 @@ const error = (want: number[], vertices: Float32Array, offset: number) =>
   Math.max(...want.map((value, k) => Math.abs(value - vertices[offset + k])));
 const build = trackGeometry(name => new URL(`../public/assets/${name}.gltf`, import.meta.url));
 for (const configuration of ['straight', 'curve', 'loop'] as const) for (const secondSpine of [false, true]) test(`integrated source geometry: ${configuration}, second spine ${secondSpine}`, async () => {
-  const p = { ...defaults, configuration, fixed: true, secondSpine };
+  const p = { ...defaults, configuration, secondSpine };
   const mesh = await build(p);
   expect(modernTies(p), 'Modern tie asset selection').toEqual(secondSpine ? ['ModernTie_Med', 'ModernTie_Dense'] : ['ModernTie_Med']);
   const names = ['ModernRail', 'ModernSpine_1', ...(secondSpine ? ['ModernSpine_2'] : [])];
@@ -99,6 +99,4 @@ for (const configuration of ['straight', 'curve', 'loop'] as const) for (const s
       expect(error(normal, mesh.vertices, offset + 4), `${label} station ${station} endpoint ${end}: normal error`).toBeLessThan(normalTolerance);
     });
   }
-  // Adjustable-only dimensions and spacing cannot deform the source sections.
-  expect((await build({ ...p, separation: 1.6, width: .6, depth: .8, spacing: 1.5 })).vertices, `${names.join(', ')}: fixed geometry positions and normals under adjustable controls`).toEqual(mesh.vertices);
 });
