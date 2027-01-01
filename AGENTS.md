@@ -6,7 +6,7 @@ Get maintainer approval before changing a README claim. Keep agent instructions 
 
 ## Development and checks
 
-From the repository root, `bun test ./reference` runs the part, profile recovery and glTF preflight tests without a renderer. `uvx --from usd-core==26.8 python -m unittest assets/usd-section/test_section.py` checks the USD section reader. From `demo/`, `bun test ./tools/normal-track.test.ts` checks native export and inspection at the command boundary.
+From the repository root, `bun test ./reference` runs the part, profile recovery and glTF preflight tests without a renderer. `uvx --from usd-core==26.8 python -B -m unittest assets/usd-section/test_section.py` checks the USD section reader. From `demo/`, `bun test ./tools/normal-track.test.ts` checks native export and inspection at the command boundary.
 
 After installing `demo/` dependencies, typecheck the reference tests and the modules they import from the repository root: `bun check -p demo/tsconfig.json ./reference/gltf/part.test.ts ./reference/profile.test.ts ./reference/gltf/profile.test.ts`.
 
@@ -39,4 +39,4 @@ After building, `bun run test:page` checks the guide without requiring WebGPU. `
 
 For the one-tie still, build and serve `visualizer/` separately. From `visualizer/`, run `VISUALIZER_URL=<served app URL> bun run capture` with a native WebGPU adapter.
 
-Pre-land check: `uvx --from usd-core==26.8 python -m unittest assets/usd-section/test_section.py && bun test ./reference ./examples/one-tie.test.ts ./examples/repeated-tie.test.ts ./visualizer/model.test.ts && cd demo && bun install --frozen-lockfile && bun check -p tsconfig.json ../reference/gltf/part.test.ts ../reference/profile.test.ts ../reference/gltf/profile.test.ts && bun check && bun run typecheck && bun run test && bun test ./tools/normal-track.test.ts && cd ../site && bun install --frozen-lockfile && bun run test`.
+Pre-land check: `uvx --from usd-core==26.8 python -B -m unittest assets/usd-section/test_section.py && bun test ./reference ./examples/one-tie.test.ts ./examples/repeated-tie.test.ts ./visualizer/model.test.ts && cd demo && bun install --frozen-lockfile && bun check -p tsconfig.json ../reference/gltf/part.test.ts ../reference/profile.test.ts ../reference/gltf/profile.test.ts && bun check && bun run typecheck && bun run test && bun test ./tools/normal-track.test.ts && cd ../site && bun install --frozen-lockfile && bun run test`.
