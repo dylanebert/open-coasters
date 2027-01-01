@@ -71,17 +71,75 @@ test('adapters depend inward; the part core has no imports', async () => {
     expect(example).toContain('nativeSnapshot(document, buffers)');
 });
 
-for (const [name, corrupt] of [
-    ['cycle', (d: NativeDocument) => d.nodes[1].children = [0]],
-    ['matrix and TRS', (d: NativeDocument) => d.nodes[1].scale = [1,1,1]],
-    ['missing material', (d: NativeDocument) => d.meshes[0].primitives[0].material = 8],
-    ['empty selected scene', (d: NativeDocument) => d.scenes[1].nodes = []],
-    ['invalid transform', (d: NativeDocument) => d.nodes[0].translation = [Infinity,0,0]],
-    ['provisional texture refusal', (d: NativeDocument) => d.images = [{uri:'unused.png'}]],
-    ['sparse', (d: NativeDocument) => d.accessors[0].sparse = {}],
-] as const) test(`part refuses ${name}`, () => {
-    const { document, bytes } = fixture(); corrupt(document);
-    expect(() => nativeSnapshot(document, [bytes.buffer])).toThrow();
+// One edit each to a part that is otherwise accepted, and the whole reason it is refused.
+// Node 1 and mesh 0 are selected; node 2 belongs only to the unselected scene.
+type Edit = (d: NativeDocument) => unknown;
+const refusals: [reason: string, ...edits: Edit[]][] = [
+    ['requires glTF 2.0', d => d.asset.version = '2.1', d => delete d.asset],
+    ...['animations', 'skins', 'textures', 'images', 'extensionsUsed', 'extensionsRequired'].map((key): [string, Edit] => [`${key} unsupported`, d => d[key] = [{}]]),
+    ['cameras unsupported', d => d.cameras = []],
+    ['extensions unsupported', d => d.extensions = { X: {} }, d => d.asset.extensions = { X: {} },
+        ...['scenes', 'nodes', 'buffers', 'bufferViews', 'accessors', 'materials', 'meshes'].map((key): Edit => d => d[key][0].extensions = { X: {} }),
+        d => d.samplers = [{ extensions: { X: {} } }], d => d.meshes[0].primitives[0].extensions = { X: {} },
+        d => d.materials[1].pbrMetallicRoughness.extensions = { X: {} }],
+    ['nodes must be array', d => d.nodes = { 0: d.nodes[0] }],
+    ['invalid scene index', d => delete d.scene, d => d.scene = 2, d => d.scene = -1, d => d.scene = .5],
+    ['nonempty selected roots required', d => d.scenes[1].nodes = [], d => delete d.scenes[1].nodes],
+    ['all declared buffers must be resolved', d => d.buffers.push({ byteLength: 36 }), d => d.buffers = []],
+    ['buffer byteLength mismatch', d => d.buffers[0].byteLength = 35, d => d.buffers[0].byteLength = 37, d => delete d.buffers[0].byteLength],
+    ['invalid buffer index', d => d.bufferViews[0].buffer = 1],
+    ['bufferView range', d => d.bufferViews[0].byteLength = 37, d => d.bufferViews[0].byteLength = 0, d => d.bufferViews[0].byteOffset = 4, d => d.bufferViews[0].byteOffset = -4],
+    ['sparse accessors unsupported', d => d.accessors[0].sparse = {}],
+    ['invalid bufferView index', d => d.accessors[0].bufferView = 1, d => delete d.accessors[0].bufferView],
+    ['accessor range/layout', d => d.accessors[0].count = 4, d => d.accessors[0].count = 0, d => d.accessors[0].byteOffset = 4, d => d.accessors[0].byteOffset = -4,
+        d => d.bufferViews[0].byteStride = 8, d => d.bufferViews[0].byteStride = 16, d => d.accessors[0].type = 'VEC5', d => d.accessors[0].componentType = 5124],
+    ['opaque materials required', d => d.materials[0].alphaMode = 'BLEND', d => d.materials[1].alphaMode = 'MASK'],
+    ['textures unsupported', ...['normalTexture', 'occlusionTexture', 'emissiveTexture'].map((key): Edit => d => d.materials[0][key] = { index: 0 }),
+        ...['baseColorTexture', 'metallicRoughnessTexture'].map((key): Edit => d => d.materials[1].pbrMetallicRoughness[key] = { index: 0 })],
+    ['invalid mesh / morph weights', d => d.meshes[0].weights = [], d => d.meshes[0].primitives = []],
+    ['only static triangles supported', d => d.meshes[0].primitives[0].targets = [], d => d.meshes[0].primitives[0].mode = 5, d => d.meshes[0].primitives[0].mode = 0],
+    ['skinning unsupported', d => d.meshes[0].primitives[0].attributes.JOINTS_0 = 0, d => d.meshes[0].primitives[0].attributes.WEIGHTS_0 = 0],
+    ['invalid POSITION index', d => delete d.meshes[0].primitives[0].attributes.POSITION],
+    ['non-normalized float VEC3 positions required', d => d.accessors[0].type = 'VEC2', d => d.accessors[0].componentType = 5125],
+    ['invalid attribute index', d => d.meshes[0].primitives[0].attributes.NORMAL = 1],
+    ['invalid indices index', d => d.meshes[0].primitives[0].indices = 1],
+    ['triangle count', d => d.accessors[0].count = 2],
+    ['invalid material index', d => d.meshes[0].primitives[0].material = 2],
+    ['skin/morph/camera unsupported', d => d.nodes[2].skin = 0, d => d.nodes[2].weights = [], d => d.nodes[2].camera = 0],
+    ['matrix and TRS cannot coexist', d => d.nodes[1].translation = [0,0,0], d => d.nodes[1].rotation = [0,0,0,1], d => d.nodes[1].scale = [1,1,1]],
+    ['invalid node transform', d => d.nodes[0].translation = [0,0], d => d.nodes[0].scale = [1,1,'1'], d => d.nodes[0].rotation = [0,0,1], d => d.nodes[1].matrix = [1]],
+    ['zero native rotation', d => d.nodes[0].rotation = [0,0,0,0]],
+    ['invalid mesh index', d => d.nodes[2].mesh = 1],
+    ['children array', d => d.nodes[0].children = { 0: 1 }],
+    ['invalid child index', d => d.nodes[0].children = [3]],
+    ['multiple parents', d => d.nodes[2].children = [1]],
+    ['hierarchy cycle', d => d.nodes[1].children = [0], d => { d.nodes[2].children = [3]; d.nodes.push({ children: [2] }); }],
+    ['invalid scene roots', d => d.scenes[0].nodes = [2, 2]],
+    ['invalid root index', d => d.scenes[0].nodes = [3]],
+    ['scene root has parent', d => d.scenes[0].nodes = [1]],
+    ['selected scene requires geometry', d => delete d.nodes[1].mesh],
+    ['finite plain JSON required', d => d.nodes[0].translation = [Infinity,0,0], d => d.nodes[0].extras = new Map(), d => d.nodes[0].extras = { a: undefined }],
+];
+test('a part is refused for each unsupported or invalid field, by name', () => {
+    for (const [reason, ...edits] of refusals) for (const edit of edits) {
+        const { document, bytes } = fixture(); edit(document);
+        let message = 'accepted';
+        try { nativeSnapshot(document, [bytes.buffer]); } catch (error) { message = (error as Error).message; }
+        expect(`${edit}: ${message}`).toBe(`${edit}: native resource: ${reason}`);
+    }
+});
+test('a part is accepted with each allowed or default field written out', () => {
+    for (const edit of [
+        d => d.meshes[0].primitives[0].mode = 4, d => delete d.meshes[0].primitives[0].material, d => d.accessors[0].normalized = false,
+        d => d.accessors[0].byteOffset = 0, d => d.bufferViews[0].byteOffset = 0, d => d.bufferViews[0].byteStride = 12,
+        d => d.materials[1].alphaMode = 'OPAQUE', d => delete d.materials, d => d.nodes[0].extensions = {}, d => d.scenes[0] = {},
+        d => d.nodes[0].extras = { camera: 1, skin: 0, extensions: { X: {} } }, d => d.scenes[1].nodes = [0, 2], d => d.nodes.push({}),
+    ] as Edit[]) {
+        const { document, bytes } = fixture(); edit(document);
+        if (!document.materials) delete document.meshes[0].primitives[0].material;
+        const { document: owned } = nativeSnapshot(document, [new Uint8Array(bytes.buffer)]);
+        expect(owned).toEqual({ ...document, buffers: owned.buffers });
+    }
 });
 
 test('part refuses corrupt bytes and missing dependencies', () => {

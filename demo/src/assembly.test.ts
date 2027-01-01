@@ -65,6 +65,9 @@ test('invalid geometry and unclaimed capabilities refuse rather than repair', ()
   mutate((_,b) => new Float32Array(b)[2] = .01);
   mutate((_,b) => new Float32Array(b)[0] = NaN);
   mutate((_,b) => new Float32Array(b)[0] = -.01); // concavity
+  const second = (gap: number) => (_: any, b: ArrayBuffer) => { const f = new Float32Array(b); f.set([f[0] - gap/5, gap], 3); };
+  mutate(second(1.5e-6)); // an edge needs more than 2e-6 m
+  const near = buffer.slice(0); second(4e-6)(json, near); expect(sampledSection(json,[near])).toHaveLength(16);
   mutate((_,b) => new Uint16Array(b,192)[31] = 1); // open/branch
   mutate((_,b) => new Uint16Array(b,192)[0] = 16);
   mutate((_,b) => { const e = new Uint16Array(b,192); for (let i=0;i<16;i++) { e[2*i]=(16-i)%16; e[2*i+1]=(15-i)%16; } });

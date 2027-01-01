@@ -98,6 +98,12 @@ describe("matching-end recovery", () => {
     const shifted = (gap: number) => rectangle.map(([x, y]) => [x + 2 + gap, y + 0.5] as Point);
     await reject(fixture([rectangle, shifted(0.5e-6)]), "intersecting contours");
     expect((await loadProfile(fixture([rectangle, shifted(2e-6)]))).contours).toHaveLength(2);
+    // A corner against the middle of an edge, whichever contour comes first.
+    const corner = (gap: number): Point[] => [[4 + gap, 0.5], [6, 0], [6, 1]];
+    for (const order of [(c: Point[]) => [rectangle, c], (c: Point[]) => [c, rectangle]]) {
+      await reject(fixture(order(corner(0.5e-6))), "intersecting contours");
+      expect((await loadProfile(fixture(order(corner(2e-6))))).contours).toHaveLength(2);
+    }
   });
   test("altered end and intermediate longitudinal detail", async () => {
     const end = fixture(); end.positions[6] += 0.01;
@@ -110,6 +116,24 @@ describe("matching-end recovery", () => {
     const duplicate = fixture(); duplicate.indices.push(...duplicate.indices.slice(0, 3)); await reject(duplicate, "exactly one");
     const reverse = fixture(); [reverse.indices[0], reverse.indices[1]] = [reverse.indices[1], reverse.indices[0]];
     await reject(reverse, "inconsistent winding");
+  });
+  test("two triangles on one edge are a quad only across its diagonal", async () => {
+    for (const second of [[0, 1, 3], [3, 1, 2]]) {
+      const f = fixture(); f.indices.splice(3, 3, ...second);
+      await reject(f, "quad diagonal required");
+    }
+  });
+  test("edge length and outward normal need more than their tolerance", async () => {
+    const notched = (x: number): Point[] => [[2, -1], [2 + x, -1], [4, 0], [4, 2], [2, 2]];
+    await reject(fixture([notched(1.5e-6)]), "short edge");
+    expect((await loadProfile(fixture([notched(3e-6)]))).points).toHaveLength(5);
+    const tilted = (outward: number) => {
+      const f = fixture();
+      for (let i = 0; i < 12; i += 3) { f.normals[i] = Math.sqrt(1 - outward ** 2); f.normals[i + 1] = -outward; }
+      return f;
+    };
+    await reject(tilted(0.5e-5), "inward or tangent");
+    await loadProfile(tilted(2e-5));
   });
   test("caps and longitudinal shading rejected", async () => {
     const cap = fixture(); cap.indices.push(0, 1, 4); await reject(cap, "side-wall");

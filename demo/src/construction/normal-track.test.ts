@@ -208,6 +208,10 @@ test('sweep refuses unsupported appearance from an issued snapshot',()=>{
   [{alphaCutoff:.5},'unsupported material appearance'],
   [{pbrMetallicRoughness:{roughnessFactor:1.5}},'invalid material factor'],
   [{doubleSided:'true'},'invalid doubleSided'],
+  [{emissiveFactor:[0,0,2]},'invalid material factor'],
+  [{pbrMetallicRoughness:{baseColorFactor:[1,1,1]}},'invalid material factor'],
+  [{pbrMetallicRoughness:{metallicFactor:-1}},'invalid material factor'],
+  [{pbrMetallicRoughness:{other:1}},'unsupported material appearance'],
  ] as const) {
   const d=structuredClone(doc); d.materials[1]=record;
   const source=nativeSnapshot(d,[new Uint8Array(raw.buffer)]);

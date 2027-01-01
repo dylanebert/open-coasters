@@ -6,7 +6,7 @@ Get maintainer approval before changing a README claim. Keep agent instructions 
 
 ## Development and checks
 
-From the repository root, `bun test ./reference` runs the part, profile recovery and glTF preflight tests without a renderer. From `demo/`, `bun test ./tools/normal-track.test.ts` checks native export and inspection at the command boundary.
+From the repository root, `bun test ./reference` runs the part, profile recovery and glTF preflight tests without a renderer. `uvx --from usd-core==26.8 python -m unittest assets/usd-section/test_section.py` checks the USD section reader. From `demo/`, `bun test ./tools/normal-track.test.ts` checks native export and inspection at the command boundary.
 
 After installing `demo/` dependencies, typecheck the reference tests and the modules they import from the repository root: `bun check -p demo/tsconfig.json ./reference/gltf/part.test.ts ./reference/profile.test.ts ./reference/gltf/profile.test.ts`.
 
@@ -21,11 +21,11 @@ The demo requires WebGPU. The Bun preload supplies the shader transform; Vite us
 
 `bun run typecheck` covers Svelte components, which `bun check` does not.
 
-Iterate on affected CPU files. `bun run test` is the cheap CPU default; exhaustive geometry (`*.node.ts`), GPU (`*.gpu.test.ts`) and browser (`*.e2e.ts`) checks are explicit tiers. Budgets come from Shallot's `testing` export.
+Iterate on affected CPU files. `bun run test` is every CPU test; GPU (`*.gpu.test.ts`) and browser (`*.e2e.ts`) checks are explicit tiers. Budgets come from Shallot's `testing` export.
 
 Use CPU state or native bytes where they can decide the claim. Run an affected GPU file for a changed device/resource boundary, or one headless browser subject for changed built-page input, loading or presentation. Dawn requires an adapter. Playwright needs an installed Chromium (`bunx playwright install chromium` if missing) and tests the built `/open-coasters/` route; use headless Chromium unless an interactive run is requested.
 
-Run explicit files with `bun test ./src/<subject>.node.ts`, `bun test ./src/<subject>.gpu.test.ts` or `bunx playwright test tests/<subject>.e2e.ts`. Full slow tiers are dispatch-only in `.github/workflows/test.yml`; run them for a named change or doubt, not every local landing.
+Run explicit files with `bun test ./src/<subject>.gpu.test.ts` or `bunx playwright test tests/<subject>.e2e.ts`. The GPU and browser tiers are dispatch-only in `.github/workflows/test.yml`; run them for a named change or doubt, not every local landing.
 
 ## Spec site and figures
 
@@ -39,4 +39,4 @@ After building, `bun run test:page` checks the guide without requiring WebGPU. `
 
 For the one-tie still, build and serve `visualizer/` separately. From `visualizer/`, run `VISUALIZER_URL=<served app URL> bun run capture` with a native WebGPU adapter.
 
-Pre-land check: `bun test ./reference ./examples/one-tie.test.ts ./examples/repeated-tie.test.ts ./visualizer/model.test.ts && cd demo && bun install --frozen-lockfile && bun check -p tsconfig.json ../reference/gltf/part.test.ts ../reference/profile.test.ts ../reference/gltf/profile.test.ts && bun check && bun run typecheck && bun run test && bun test ./tools/normal-track.test.ts && cd ../site && bun install --frozen-lockfile && bun run test`.
+Pre-land check: `uvx --from usd-core==26.8 python -m unittest assets/usd-section/test_section.py && bun test ./reference ./examples/one-tie.test.ts ./examples/repeated-tie.test.ts ./visualizer/model.test.ts && cd demo && bun install --frozen-lockfile && bun check -p tsconfig.json ../reference/gltf/part.test.ts ../reference/profile.test.ts ../reference/gltf/profile.test.ts && bun check && bun run typecheck && bun run test && bun test ./tools/normal-track.test.ts && cd ../site && bun install --frozen-lockfile && bun run test`.

@@ -43,6 +43,8 @@ test('binary64 origin candidates: nonzero startOffset, unions, exclusions and ex
     expect(repeatDistances(1, .1, 0, [{ start: .3, end: .30000000000000004 }], [])).toEqual([]);
     for (const args of [[0, 1, 0], [1, 0, 0], [1, 1, 1], [1, 1, -.1], [Infinity, 1, 0]]) expect(() => repeatDistances(...args as [number, number, number], [], [])).toThrow();
     expect(() => repeatDistances(1, 1, 0, [{ start: 0, end: 2 }], [])).toThrow('outside');
+    expect(repeatDistances(6, 1, 0, all, [], 6)).toHaveLength(6);
+    expect(() => repeatDistances(6, 1, 0, all, [], 5)).toThrow('host candidate-work budget');
     let published: readonly number[] | undefined;
     expect(() => published = repeatDistances(6, 1, 0, all, [], 3)).toThrow('host candidate-work budget'); expect(published).toBeUndefined();
 }, TIMEOUT.cheap);

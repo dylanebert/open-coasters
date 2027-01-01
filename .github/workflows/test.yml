@@ -6,11 +6,10 @@ on:
   workflow_dispatch:
     inputs:
       tier:
-        description: Explicit qualification tier
+        description: Explicit tier
         required: true
         type: choice
         options:
-          - qualification
           - gpu
           - browser
 
@@ -34,21 +33,13 @@ jobs:
       - run: bun check
       - run: bun run typecheck
       - run: bun run test
-
-  qualification:
-    if: github.event_name == 'workflow_dispatch' && inputs.tier == 'qualification'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    defaults:
-      run:
-        working-directory: demo
-    steps:
-      - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: 1.5.0
-      - run: bun install --frozen-lockfile
-      - run: bun test $(find ./src -name '*.node.ts' -print | sort)
+      - run: bun test ./tools/normal-track.test.ts
+      - run: bun test ./reference ./examples/one-tie.test.ts ./examples/repeated-tie.test.ts ./visualizer/model.test.ts
+        working-directory: .
+      - run: python3 -m venv /tmp/usd && /tmp/usd/bin/pip install -q usd-core==26.8 && /tmp/usd/bin/python -m unittest assets/usd-section/test_section.py
+        working-directory: .
+      - run: bun install --frozen-lockfile && bun run test
+        working-directory: site
 
   gpu:
     if: github.event_name == 'workflow_dispatch' && inputs.tier == 'gpu'

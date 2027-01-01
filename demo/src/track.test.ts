@@ -39,3 +39,11 @@ test("independent orientation landmarks: straight and 30 degree bank", () => {
   near(frame("curve", 2 * Math.PI).x, [-Math.sqrt(3) / 2, -0.5, 0]);
   near(frame("curve", 2 * Math.PI).y, [-0.5, Math.sqrt(3) / 2, 0]);
 });
+test("a frame's quaternion turns each axis onto the frame, half turns included", () => {
+  const h = Math.SQRT1_2, c = Math.cos(1.5), s = Math.sin(1.5);
+  for (const q of [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [h, h, 0, 0], [0, h, h, 0], [h, 0, h, 0], [s, 0, 0, c], [0, s, 0, c], [0, 0, s, c]]) {
+    const [x, y, z] = [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map(([a, b, d]) => qRotate(q[0], q[1], q[2], q[3], a, b, d));
+    const r = rotation({ p: [0, 0, 0], x, y, z });
+    expect(Math.abs(r.reduce((sum, v, i) => sum + v * q[i], 0))).toBeCloseTo(1, 10);
+  }
+});
